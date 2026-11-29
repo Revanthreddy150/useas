@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Study Hub | Student Portal</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;800;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -19,8 +19,19 @@
             --neon-green: #2ecc71; 
             --yt-red: #FF0000;
         }
-        * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', sans-serif; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); }
-        body { background: var(--bg); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Poppins', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        body { 
+            background: var(--bg); 
+            color: var(--text-main); 
+            min-height: 100vh; 
+            overflow-x: hidden; 
+        }
         
         /* Toast Notification */
         #toast { 
@@ -29,6 +40,7 @@
             border-radius: 50px; font-weight: 600; display: none; z-index: 11000; 
             border: 1px solid var(--neon-green); 
             box-shadow: 0 10px 25px rgba(46, 204, 113, 0.3);
+            width: max-content; max-width: calc(100vw - 32px); text-align: center;
             animation: toastPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         @keyframes toastPop {
@@ -42,6 +54,7 @@
             background: var(--primary-gradient); color: white; border-radius: 50%; 
             display: flex; align-items: center; justify-content: center; font-size: 1.5rem; 
             cursor: pointer; z-index: 1000; 
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
             animation: sonarWave 2.5s infinite; 
             box-shadow: 0 8px 20px rgba(108, 92, 231, 0.4); 
         }
@@ -90,18 +103,18 @@
             width: 100%; padding: 13px 20px 13px 48px; border-radius: 50px; 
             border: 1px solid var(--border); background: var(--card-bg); outline: none; 
             box-shadow: 0 4px 15px rgba(0,0,0,0.04); font-size: 0.95rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
         }
         .search-bar:focus { 
             border-color: var(--primary); 
             box-shadow: 0 0 25px rgba(108, 92, 231, 0.25);
-            transform: scale(1.01);
         }
-        .search-icon { position: absolute; left: 36px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+        .search-icon { position: absolute; left: 36px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
 
         .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
         .container.has-tree { max-width: 1280px; }
 
-        /* Workspace Split Layout with Left Location Tree */
+        /* Workspace Split Layout with Left Location Tree (Desktop Only) */
         .workspace-layout { width: 100%; }
         .workspace-layout.with-tree {
             display: flex;
@@ -153,6 +166,7 @@
             font-size: 0.82rem;
             color: var(--text-main);
             user-select: none;
+            transition: background 0.2s ease, color 0.2s ease;
         }
         .tree-row:hover { background: #f5f3ff; color: var(--primary); }
         .tree-row.in-path {
@@ -197,19 +211,34 @@
             box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.25);
         }
 
-        @media (max-width: 860px) {
-            .workspace-layout.with-tree { flex-direction: column; }
-            #treeSidebar { width: 100%; position: static; max-height: 280px; }
-        }
-        
         /* Breadcrumb Bar */
         .bc-box { 
             padding: 14px 25px; background: var(--card-bg); border-radius: 14px; 
             font-size: 0.88rem; border: 1px solid var(--border); margin-bottom: 22px; 
             box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            line-height: 1.6;
+            word-break: break-word;
         }
         .bc-link { color: var(--primary); cursor: pointer; font-weight: 600; }
         .bc-link:hover { text-decoration: underline; color: #5142cb; }
+
+        /* Navigation Header */
+        #navHeader {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        #viewTitle {
+            font-size: 1.1rem;
+            color: var(--primary);
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            flex: 1;
+            min-width: 0;
+            word-break: break-word;
+        }
 
         /* Grid & Dynamic Card Animations */
         .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 25px; padding-bottom: 40px; }
@@ -217,15 +246,21 @@
             background: var(--card-bg); border: 1px solid var(--border); padding: 50px 20px; 
             border-radius: 24px; text-align: center; cursor: pointer; position: relative; 
             box-shadow: 0 4px 12px rgba(0,0,0,0.03); 
+            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.3s ease, box-shadow 0.3s ease;
             animation: cardEntrance 0.5s cubic-bezier(0.25, 0.8, 0.25, 1) both;
         }
-        .card:hover { 
-            transform: translateY(-8px) scale(1.02); 
-            border-color: var(--primary); 
-            box-shadow: 0 15px 30px rgba(108, 92, 231, 0.18); 
+        .card i { font-size: 2.5rem; color: var(--primary); margin-bottom: 15px; transition: transform 0.3s ease; display: block; }
+        .card h3 { font-size: 1rem; word-break: break-word; }
+        .card:active { transform: scale(0.97); }
+
+        @media (hover: hover) {
+            .card:hover { 
+                transform: translateY(-8px) scale(1.02); 
+                border-color: var(--primary); 
+                box-shadow: 0 15px 30px rgba(108, 92, 231, 0.18); 
+            }
+            .card:hover i { transform: scale(1.15) rotate(-5deg); color: #5142cb; }
         }
-        .card i { transition: transform 0.3s ease; }
-        .card:hover i { transform: scale(1.15) rotate(-5deg); color: #5142cb; }
 
         @keyframes cardEntrance {
             from { opacity: 0; transform: translateY(30px) scale(0.95); }
@@ -236,15 +271,31 @@
         .unit-item { 
             background: var(--card-bg); border: 1px solid var(--border); margin: 12px 0; 
             padding: 18px 24px; border-radius: 16px; display: flex; 
-            justify-content: space-between; align-items: center; cursor: pointer; 
+            justify-content: space-between; align-items: center; gap: 14px; cursor: pointer; 
             box-shadow: 0 3px 10px rgba(0,0,0,0.02);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
             animation: unitSlideIn 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) both;
         }
-        .unit-item:hover { 
-            border-color: var(--primary); 
-            background: #fcfbff; 
-            transform: translateX(6px);
-            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.1);
+        .unit-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+            word-break: break-word;
+            line-height: 1.45;
+            font-size: 0.95rem;
+        }
+        .unit-title i { flex-shrink: 0; }
+        .unit-item:active { background: #f5f3ff; }
+
+        @media (hover: hover) {
+            .unit-item:hover { 
+                border-color: var(--primary); 
+                background: #fcfbff; 
+                transform: translateX(6px);
+                box-shadow: 0 8px 20px rgba(108, 92, 231, 0.1);
+            }
         }
         @keyframes unitSlideIn {
             from { opacity: 0; transform: translateX(-20px); }
@@ -252,21 +303,21 @@
         }
 
         /* Action Buttons */
-        .action-btns { display: flex; align-items: center; gap: 12px; }
+        .action-btns { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
         .icon-action-btn { 
             background: transparent; border: 1px solid var(--border); color: var(--primary); 
             width: 38px; height: 38px; border-radius: 10px; display: flex; 
             align-items: center; justify-content: center; cursor: pointer; transition: 0.25s; 
         }
         .icon-action-btn:hover { 
-            background: #f0eeff; border-color: var(--primary); transform: scale(1.15); 
+            background: #f0eeff; border-color: var(--primary); transform: scale(1.1); 
         }
 
         /* Spinner & Loader */
         #v2-loader { 
             display: none; position: fixed; inset: 0; background: rgba(255,255,255,0.95); 
             z-index: 10001; flex-direction: column; align-items: center; justify-content: center; 
-            backdrop-filter: blur(5px);
+            backdrop-filter: blur(5px); padding: 20px; text-align: center;
         }
         .spinner { 
             width: 44px; height: 44px; border: 4px solid #f3f3f3; 
@@ -278,13 +329,25 @@
         /* Modals & Backdrop Blur */
         #video-viewer, #help-panel { 
             display: none; position: fixed; inset: 0; z-index: 9999; 
-            background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); flex-direction: column; 
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); flex-direction: column; 
         }
-        .v-header { background: var(--card-bg); padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+        .v-header { 
+            background: var(--card-bg); padding: 16px 24px; display: flex; 
+            justify-content: space-between; align-items: center; gap: 12px;
+            border-bottom: 1px solid var(--border); 
+        }
+        #v-video-name {
+            font-weight: 600; color: var(--primary); flex: 1; min-width: 0;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        #closeVideoBtn {
+            background: #e74c3c; color: white; border: none; padding: 8px 20px; 
+            border-radius: 8px; cursor: pointer; font-weight: 600; flex-shrink: 0;
+        }
         iframe { width: 100%; height: 100%; border: none; }
-        #help-panel { justify-content: center; align-items: center; }
+        #help-panel { justify-content: center; align-items: center; padding: 16px; }
         .help-card { 
-            width: 90%; max-width: 460px; background: #fff; border-radius: 32px; 
+            width: 100%; max-width: 460px; background: #fff; border-radius: 28px; 
             overflow: hidden; animation: modalBounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
             box-shadow: 0 20px 40px rgba(0,0,0,0.25);
         }
@@ -292,15 +355,177 @@
             from { transform: translateY(60px) scale(0.9); opacity: 0; } 
             to { transform: translateY(0) scale(1); opacity: 1; } 
         }
-        .help-top { background: var(--primary-gradient); padding: 32px; text-align: center; color: white; position: relative; }
-        .msg-input { width: 100%; height: 130px; padding: 16px; border: 2px solid #eee; border-radius: 16px; margin-bottom: 20px; resize: none; outline: none; font-size: 0.92rem; }
+        .help-top { background: var(--primary-gradient); padding: 28px 24px; text-align: center; color: white; position: relative; }
+        .help-body { padding: 26px; }
+        .msg-input { width: 100%; height: 125px; padding: 14px; border: 2px solid #eee; border-radius: 16px; margin-bottom: 18px; resize: none; outline: none; font-size: 0.95rem; }
         .msg-input:focus { border-color: var(--primary); box-shadow: 0 0 15px rgba(108, 92, 231, 0.2); }
-        .submit-help-btn { width: 100%; padding: 16px; background: var(--primary-gradient); color: white; border: none; border-radius: 16px; font-weight: bold; cursor: pointer; font-size: 1rem; box-shadow: 0 6px 18px rgba(108, 92, 231, 0.35); }
+        .submit-help-btn { width: 100%; padding: 15px; background: var(--primary-gradient); color: white; border: none; border-radius: 16px; font-weight: bold; cursor: pointer; font-size: 1rem; box-shadow: 0 6px 18px rgba(108, 92, 231, 0.35); }
         .submit-help-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(108, 92, 231, 0.5); }
         
-        footer { padding: 60px 20px; text-align: center; color: var(--text-muted); opacity: 0.75; font-size: 0.8rem; letter-spacing: 1px; }
-        .back-btn { background: var(--blue-accent); color: white; border: none; padding: 9px 18px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; box-shadow: 0 4px 12px rgba(41, 128, 185, 0.3); }
+        footer { padding: 50px 20px 70px; text-align: center; color: var(--text-muted); opacity: 0.75; font-size: 0.8rem; letter-spacing: 1px; }
+        .back-btn { 
+            background: var(--blue-accent); color: white; border: none; padding: 9px 18px; 
+            border-radius: 8px; cursor: pointer; display: flex; align-items: center; 
+            gap: 8px; font-weight: 600; flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(41, 128, 185, 0.3); 
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
         .back-btn:hover { transform: translateY(-2px); background: #217dbb; }
+
+        /* Mobile & Tablet Responsive Overrides (No Tree Diagram on Mobile) */
+        @media (max-width: 860px) {
+            #treeSidebar {
+                display: none !important;
+            }
+            .workspace-layout.with-tree {
+                display: block;
+                padding-bottom: 20px;
+            }
+            .container.has-tree {
+                max-width: 1100px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                padding: 24px 14px 6px;
+            }
+            .logo {
+                font-size: 1.55rem;
+                letter-spacing: 3px;
+            }
+            .search-container {
+                margin: 14px auto 16px;
+                padding: 0 14px;
+            }
+            .search-bar {
+                padding: 11px 16px 11px 42px;
+                font-size: 16px; /* Prevents iOS auto-zoom on focus */
+            }
+            .search-icon {
+                left: 30px;
+                font-size: 0.9rem;
+            }
+            .container {
+                padding: 0 14px;
+            }
+            .bc-box {
+                padding: 10px 14px;
+                font-size: 0.8rem;
+                border-radius: 12px;
+                margin-bottom: 14px;
+            }
+            #navHeader {
+                margin-bottom: 14px;
+            }
+            #viewTitle {
+                font-size: 0.92rem;
+            }
+            .back-btn {
+                padding: 7px 13px;
+                font-size: 0.8rem;
+                gap: 6px;
+            }
+            .grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+                padding-bottom: 24px;
+            }
+            .card {
+                padding: 24px 12px;
+                border-radius: 18px;
+            }
+            .card i {
+                font-size: 1.85rem;
+                margin-bottom: 10px;
+            }
+            .card h3 {
+                font-size: 0.86rem;
+                line-height: 1.35;
+            }
+            .unit-item {
+                padding: 13px 14px;
+                margin: 9px 0;
+                border-radius: 14px;
+                gap: 10px;
+            }
+            .unit-title {
+                font-size: 0.86rem;
+                gap: 8px;
+            }
+            .action-btns {
+                gap: 6px;
+            }
+            .icon-action-btn {
+                width: 34px;
+                height: 34px;
+                border-radius: 9px;
+                font-size: 0.85rem;
+            }
+            #visitor-counter {
+                bottom: 14px;
+                left: 14px;
+                padding: 7px 13px;
+                font-size: 0.74rem;
+            }
+            #help-btn {
+                bottom: 14px;
+                right: 14px;
+                width: 48px;
+                height: 48px;
+                font-size: 1.2rem;
+            }
+            #toast {
+                bottom: 74px;
+                padding: 10px 18px;
+                font-size: 0.82rem;
+            }
+            .help-card {
+                border-radius: 22px;
+            }
+            .help-top {
+                padding: 22px 16px;
+            }
+            .help-top i.fa-circle-question {
+                font-size: 2.3rem !important;
+            }
+            .help-top h2 {
+                font-size: 1.15rem;
+            }
+            .help-body {
+                padding: 18px;
+            }
+            .msg-input {
+                height: 110px;
+                font-size: 16px;
+                padding: 12px;
+            }
+            .submit-help-btn {
+                padding: 13px;
+                font-size: 0.95rem;
+            }
+            .v-header {
+                padding: 12px 14px;
+            }
+            #v-video-name {
+                font-size: 0.88rem;
+            }
+            #closeVideoBtn {
+                padding: 7px 14px;
+                font-size: 0.8rem;
+            }
+            footer {
+                padding: 32px 14px 82px;
+                font-size: 0.72rem;
+                letter-spacing: 0.5px;
+            }
+        }
+
+        @media (max-width: 340px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body>
@@ -331,8 +556,8 @@
         </aside>
 
         <div class="main-content-area">
-            <div id="navHeader" style="display: none; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h2 id="viewTitle" style="font-size: 1.1rem; color: var(--primary); font-family: 'Orbitron'; text-transform: uppercase;"></h2>
+            <div id="navHeader">
+                <h2 id="viewTitle"></h2>
                 <button id="globalBackBtn" class="back-btn" onclick="goBack()"><i class="fa-solid fa-chevron-left"></i> BACK</button>
             </div>
 
@@ -351,9 +576,9 @@
         <div class="help-top">
             <i class="fa-solid fa-circle-question" style="font-size:3rem; margin-bottom: 10px; display: block;"></i>
             <h2>SUPPORT CENTER</h2>
-            <div id="closeHelpX" onclick="closeHelp()" style="position:absolute; top:15px; right:20px; cursor:pointer;"><i class="fa-solid fa-xmark"></i></div>
+            <div id="closeHelpX" onclick="closeHelp()" style="position:absolute; top:15px; right:20px; cursor:pointer; padding:4px 8px;"><i class="fa-solid fa-xmark"></i></div>
         </div>
-        <div class="help-body" style="padding:30px;">
+        <div class="help-body">
             <textarea id="helpMsg" class="msg-input" placeholder="Is a link broken? Notes missing? Describe the issue here..."></textarea>
             <button class="submit-help-btn" id="sendReportBtn" onclick="sendReport()">SEND REPORT</button>
         </div>
@@ -363,11 +588,11 @@
 <!-- YouTube Player Modal -->
 <div id="video-viewer">
     <div class="v-header">
-        <span id="v-video-name" style="font-weight: 600; color: var(--primary);"></span>
-        <button id="closeVideoBtn" onclick="closeVideo()" style="background:#e74c3c; color:white; border:none; padding:8px 20px; border-radius:8px; cursor: pointer; font-weight: 600;">CLOSE</button>
+        <span id="v-video-name"></span>
+        <button id="closeVideoBtn" onclick="closeVideo()">CLOSE</button>
     </div>
-    <div style="flex:1; background:#000; display:flex; align-items:center; justify-content:center;">
-        <iframe id="video-frame" allowfullscreen style="max-width:1000px; aspect-ratio:16/9; width:95%;"></iframe>
+    <div style="flex:1; background:#000; display:flex; align-items:center; justify-content:center; padding: 10px;">
+        <iframe id="video-frame" allowfullscreen style="max-width:1000px; aspect-ratio:16/9; width:100%;"></iframe>
     </div>
 </div>
 
@@ -411,6 +636,10 @@
         .replace(/'/g, '&#39;');
     }
 
+    function isMobileView() {
+      return window.innerWidth <= 860;
+    }
+
     function ensureActivePathExpanded() {
       expandedTreePaths.add(JSON.stringify([]));
       for (let i = 1; i <= path.length; i++) {
@@ -429,7 +658,8 @@
       const treeContent = document.getElementById('treeContent');
       if (!container || !layout || !treeContent) return;
 
-      const showTree = !isLoading && !loadError && core && path.length > 0 && searchTerm.trim() === '';
+      // Disable and hide tree diagram completely on mobile screens
+      const showTree = !isMobileView() && !isLoading && !loadError && core && path.length > 0 && searchTerm.trim() === '';
       container.classList.toggle('has-tree', showTree);
       layout.classList.toggle('with-tree', showTree);
 
@@ -512,7 +742,7 @@
       }
     });
 
-    // Subscribe to Firebase Realtime Database (wait for live data before rendering content)
+    // Subscribe to Firebase Realtime Database
     onValue(dataRef, (snap) => {
         loadError = null;
         if(snap.exists() && snap.val() && Object.keys(snap.val()).length > 0) {
@@ -559,7 +789,6 @@
         }
 
         if (!foundUrl) {
-          // Global search fallback
           const searchGlobally = (node) => {
             if (!node) return null;
             if (node._type === 'subject') {
@@ -589,6 +818,23 @@
       }
     }
 
+    function createUnitRowHtml(name, pdfLink, vidLink, sharePathStr, animDelay) {
+      const encPdf = encodeURIComponent(pdfLink || '#');
+      const encVid = encodeURIComponent(vidLink || '');
+      const encPath = encodeURIComponent(sharePathStr || '');
+      const encName = encodeURIComponent(name || '');
+
+      return `
+        <div class="unit-item" style="animation-delay: ${animDelay}s" data-open-pdf="${encPdf}">
+          <span class="unit-title"><i class="fa-solid fa-file-pdf" style="color:#ef4444;"></i> <span>${escapeHtml(name)}</span></span>
+          <div class="action-btns" onclick="event.stopPropagation()">
+            <button class="icon-action-btn" data-share-path="${encPath}" data-share-name="${encName}" title="Share Link"><i class="fa-solid fa-share-nodes" style="color:#2ecc71;"></i></button>
+            ${vidLink ? `<button class="icon-action-btn" data-open-vid="${encVid}" data-vid-name="${encName}" title="Watch Video"><i class="fa-brands fa-youtube" style="color:#ff0000;"></i></button>` : ''}
+            <button class="icon-action-btn" data-open-pdf="${encPdf}" title="Open Full Page PDF"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+          </div>
+        </div>`;
+    }
+
     // Render Engine
     window.render = () => {
         const grid = document.getElementById('mainGrid');
@@ -599,7 +845,6 @@
         
         if (!grid || !unitList) return;
 
-        // Wait for live Firebase data instead of flashing stale local data
         if (isLoading) {
           renderTree();
           if (notesArea) notesArea.style.display = 'none';
@@ -633,7 +878,7 @@
 
         // Breadcrumbs
         let bcHtml = `<span class="bc-link" onclick="jumpTo(-1)">Home</span>`;
-        path.forEach((p, i) => { bcHtml += ` > <span class="bc-link" onclick="jumpTo(${i})">${p}</span>`; });
+        path.forEach((p, i) => { bcHtml += ` &gt; <span class="bc-link" onclick="jumpTo(${i})">${escapeHtml(p)}</span>`; });
         const bc = document.getElementById('bc');
         if (bc) bc.innerHTML = bcHtml;
         
@@ -683,20 +928,13 @@
             matches.forEach((m, idx) => {
               const animDelay = (idx * 0.05).toFixed(2);
               if (m.type === 'unit') {
-                unitList.innerHTML += `
-                  <div class="unit-item" style="animation-delay: ${animDelay}s" onclick="openPdf('${m.link}')">
-                    <span><i class="fa-solid fa-file-pdf" style="color:#ef4444; margin-right:10px;"></i> ${m.name}</span>
-                    <div class="action-btns" onclick="event.stopPropagation()">
-                      <button class="icon-action-btn" onclick="shareUnit('${m.path.join('/')}', '${m.name}')" title="Share Link"><i class="fa-solid fa-share-nodes" style="color:#2ecc71;"></i></button>
-                      ${m.vid ? `<button class="icon-action-btn" onclick="openVideo('${m.vid}', '${m.name}')" title="Watch Video"><i class="fa-brands fa-youtube" style="color:#ff0000;"></i></button>` : ''}
-                      <button class="icon-action-btn" onclick="openPdf('${m.link}')" title="Open Full Page PDF"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
-                    </div>
-                  </div>`;
+                unitList.innerHTML += createUnitRowHtml(m.name, m.link, m.vid, m.path.join('/'), animDelay);
               } else {
+                const encFolderPath = encodeURIComponent(JSON.stringify(m.path));
                 unitList.innerHTML += `
-                  <div class="unit-item" style="animation-delay: ${animDelay}s" onclick="jumpToPath('${m.path.join('/')}')">
-                    <span><i class="fa-solid fa-folder-open" style="color:var(--primary); margin-right:10px;"></i> ${m.name}</span>
-                    <i class="fa-solid fa-chevron-right"></i>
+                  <div class="unit-item" style="animation-delay: ${animDelay}s" data-jump-path="${encFolderPath}">
+                    <span class="unit-title"><i class="fa-solid fa-folder-open" style="color:var(--primary);"></i> <span>${escapeHtml(m.name)}</span></span>
+                    <i class="fa-solid fa-chevron-right" style="flex-shrink:0;"></i>
                   </div>`;
               }
             });
@@ -717,16 +955,7 @@
                 const pdfLink = (target.links || [])[i] || '#';
                 const vidLink = (target.vids || [])[i] || '';
                 const animDelay = (i * 0.05).toFixed(2);
-
-                unitList.innerHTML += `
-                    <div class="unit-item" style="animation-delay: ${animDelay}s" onclick="openPdf('${pdfLink}')">
-                        <span><i class="fa-solid fa-file-pdf" style="color:#ef4444; margin-right:10px;"></i> ${u}</span>
-                        <div class="action-btns" onclick="event.stopPropagation()">
-                          <button class="icon-action-btn" onclick="shareUnit('${path.join('/')}', '${u}')" title="Share Link"><i class="fa-solid fa-share-nodes" style="color:#2ecc71;"></i></button>
-                          ${vidLink ? `<button class="icon-action-btn" onclick="openVideo('${vidLink}', '${u}')" title="Watch Video"><i class="fa-brands fa-youtube" style="color:#ff0000;"></i></button>` : ''}
-                          <button class="icon-action-btn" onclick="openPdf('${pdfLink}')" title="Open Full Page PDF"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
-                        </div>
-                    </div>`;
+                unitList.innerHTML += createUnitRowHtml(u, pdfLink, vidLink, path.join('/'), animDelay);
             });
         } else {
             grid.style.display = 'grid';
@@ -736,10 +965,11 @@
             
             keys.forEach((k, idx) => {
                 const animDelay = (idx * 0.06).toFixed(2);
+                const encKey = encodeURIComponent(k);
                 grid.innerHTML += `
-                    <div class="card" style="animation-delay: ${animDelay}s" onclick="moveIn('${k}')">
-                        <i class="fa-solid ${path.length === 0 ? 'fa-graduation-cap' : 'fa-book-open'}" style="font-size:2.5rem; color:var(--primary); margin-bottom:15px;"></i>
-                        <h3 style="font-size:1rem;">${k}</h3>
+                    <div class="card" style="animation-delay: ${animDelay}s" data-move-in="${encKey}">
+                        <i class="fa-solid ${path.length === 0 ? 'fa-graduation-cap' : 'fa-book-open'}"></i>
+                        <h3>${escapeHtml(k)}</h3>
                     </div>`;
             });
         }
@@ -758,7 +988,54 @@
       render();
     };
 
-    // Left Tree Event Delegation
+    // Event Delegation for Cards & Unit Rows
+    document.getElementById('mainGrid')?.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-move-in]');
+      if (card) {
+        window.moveIn(decodeURIComponent(card.getAttribute('data-move-in')));
+      }
+    });
+
+    document.getElementById('unitList')?.addEventListener('click', (e) => {
+      const shareBtn = e.target.closest('[data-share-path]');
+      if (shareBtn) {
+        e.stopPropagation();
+        window.shareUnit(
+          decodeURIComponent(shareBtn.getAttribute('data-share-path')),
+          decodeURIComponent(shareBtn.getAttribute('data-share-name'))
+        );
+        return;
+      }
+
+      const vidBtn = e.target.closest('[data-open-vid]');
+      if (vidBtn) {
+        e.stopPropagation();
+        window.openVideo(
+          decodeURIComponent(vidBtn.getAttribute('data-open-vid')),
+          decodeURIComponent(vidBtn.getAttribute('data-vid-name'))
+        );
+        return;
+      }
+
+      const jumpFolder = e.target.closest('[data-jump-path]');
+      if (jumpFolder) {
+        const arr = JSON.parse(decodeURIComponent(jumpFolder.getAttribute('data-jump-path')));
+        path = Array.isArray(arr) ? arr : [];
+        searchTerm = '';
+        const sEl = document.getElementById('searchInput');
+        if (sEl) sEl.value = '';
+        ensureActivePathExpanded();
+        render();
+        return;
+      }
+
+      const pdfEl = e.target.closest('[data-open-pdf]');
+      if (pdfEl) {
+        window.openPdf(decodeURIComponent(pdfEl.getAttribute('data-open-pdf')));
+      }
+    });
+
+    // Left Tree Event Delegation (Desktop)
     const treeContentEl = document.getElementById('treeContent');
     if (treeContentEl) {
       treeContentEl.addEventListener('click', (e) => {
@@ -791,6 +1068,11 @@
         }
       });
     }
+
+    // Re-evaluate tree visibility on viewport resize/orientation change
+    window.addEventListener('resize', () => {
+      renderTree();
+    });
 
     window.openPdf = (url) => {
       if (url && url !== '#') {
