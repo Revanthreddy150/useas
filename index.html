@@ -85,7 +85,7 @@
         }
 
         header {
-            padding: 14px 5%;
+            padding: 10px 2.5% 10px 4%;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -103,7 +103,7 @@
 
         @media (min-width: 1024px) {
             header {
-                padding: 14px calc((100% - var(--max-width)) / 2 + 24px);
+                padding: 10px clamp(18px, 2.2vw, 32px) 10px calc((100% - var(--max-width)) / 2 + 24px);
             }
         }
 
@@ -116,6 +116,34 @@
             align-items: center;
             gap: 14px;
             pointer-events: auto;
+        }
+
+        .header-right-group {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-left: auto;
+            min-width: 44px;
+            pointer-events: auto;
+        }
+
+        .header-right-logo {
+            height: 66px;
+            width: auto;
+            max-width: 240px;
+            object-fit: contain;
+            border: none;
+            padding: 0;
+            background: transparent;
+            display: block;
+        }
+
+        @media (max-width: 480px) {
+            .header-right-logo {
+                height: 46px;
+                max-width: 138px;
+                padding: 0;
+            }
         }
 
         .header-btn {
@@ -147,44 +175,6 @@
             transform: translateY(0) scale(0.95);
         }
 
-        .student-login-btn {
-            background: rgba(255, 255, 255, 0.9);
-            color: var(--primary-dark);
-            border: 1px solid rgba(99, 102, 241, 0.16);
-            height: 44px;
-            padding: 0 16px;
-            border-radius: 14px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            font-size: 0.88rem;
-            font-weight: 700;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-            white-space: nowrap;
-        }
-
-        .student-login-btn:hover {
-            background: #ffffff;
-            color: var(--primary-accent);
-            transform: translateY(-2px) scale(1.04);
-            border-color: rgba(99, 102, 241, 0.35);
-            box-shadow: 0 8px 22px rgba(99, 102, 241, 0.18);
-        }
-
-        .student-login-btn:active {
-            transform: translateY(0) scale(0.95);
-        }
-
-        .student-login-btn.logged-in {
-            background: rgba(255, 255, 255, 0.95);
-            color: var(--primary-dark);
-            border: 1px solid rgba(99, 102, 241, 0.28);
-            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.12);
-        }
-
         #back-btn {
             display: none;
         }
@@ -194,11 +184,15 @@
         }
 
         .logo-container {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
             display: flex;
             align-items: center;
+            justify-content: center;
             gap: 8px;
             font-weight: 800;
-            font-size: clamp(1rem, 3.6vw, 1.45rem);
+            font-size: clamp(1.05rem, 3.6vw, 1.45rem);
             letter-spacing: -0.6px;
             background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #c084fc 100%);
             -webkit-background-clip: text;
@@ -208,592 +202,7 @@
             user-select: none;
             cursor: pointer;
             white-space: nowrap;
-        }
-
-        .auth-modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.55);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            z-index: 10005;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .auth-modal-overlay.active {
-            display: flex;
-            opacity: 1;
-        }
-
-        .auth-modal-card {
-            background: rgba(255, 255, 255, 0.98);
-            border: 1px solid rgba(99, 102, 241, 0.2);
-            border-radius: 28px;
-            width: 100%;
-            max-width: 450px;
-            max-height: 90vh;
-            overflow-y: auto;
-            padding: 34px 24px 26px;
-            box-shadow: 0 25px 60px -12px rgba(15, 23, 42, 0.25);
-            position: relative;
-            animation: modalPop 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .auth-modal-card::-webkit-scrollbar {
-            width: 5px;
-        }
-
-        .auth-modal-card::-webkit-scrollbar-thumb {
-            background: rgba(99, 102, 241, 0.25);
-            border-radius: 10px;
-        }
-
-        @keyframes modalPop {
-            from { opacity: 0; transform: scale(0.92) translateY(16px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
-        }
-
-        .modal-close-btn {
-            position: absolute;
-            top: 14px;
-            right: 14px;
-            width: 36px;
-            height: 36px;
-            border-radius: 12px;
-            border: 1px solid #e2e8f0;
-            background: #ffffff;
-            color: #334155;
-            font-size: 1rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 25;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-            transition: all 0.2s ease;
-        }
-
-        .modal-close-btn:hover {
-            background: #fee2e2;
-            color: #dc2626;
-            border-color: #fecaca;
-            transform: scale(1.06);
-        }
-
-        .modal-header-logo {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 6px auto 14px;
-        }
-
-        .modal-header-logo img {
-            height: 48px;
-            width: auto;
-            max-width: 180px;
-            object-fit: contain;
-            display: block;
-            animation: abhyasModalFloat 3.4s ease-in-out infinite;
-        }
-
-        .auth-modal-title {
-            text-align: center;
-            font-size: 1.35rem;
-            font-weight: 800;
-            color: #0f172a;
-            margin-bottom: 6px;
-            letter-spacing: -0.4px;
-        }
-
-        .auth-modal-subtitle {
-            text-align: center;
-            font-size: 0.85rem;
-            color: #64748b;
-            margin-bottom: 22px;
-            font-weight: 500;
-        }
-
-        .suc-input-group {
-            margin-bottom: 16px;
-        }
-
-        .suc-input-group label {
-            display: block;
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: #475569;
-            margin-bottom: 6px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            text-align: center;
-        }
-
-        .suc-input-field {
-            width: 100%;
-            padding: 14px 16px;
-            border-radius: 14px;
-            border: 1.5px solid #cbd5e1;
-            background: #f8fafc;
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: #0f172a;
-            letter-spacing: 1.5px;
-            text-align: center;
-            outline: none;
-            transition: all 0.25s ease;
-        }
-
-        .suc-input-field:focus {
-            border-color: #6366f1;
-            background: #ffffff;
-            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
-        }
-
-        .suc-submit-btn {
-            width: 100%;
-            padding: 14px;
-            border-radius: 14px;
-            border: none;
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-            color: #ffffff;
-            font-size: 0.95rem;
-            font-weight: 800;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
-            transition: all 0.25s ease;
-        }
-
-        .suc-submit-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 26px rgba(79, 70, 229, 0.4);
-        }
-
-        .auth-error-msg {
-            display: none;
-            margin-top: 14px;
-            padding: 11px 14px;
-            border-radius: 12px;
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            color: #dc2626;
-            font-size: 0.83rem;
-            font-weight: 700;
-            text-align: center;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .scanner-container {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 24px 10px;
-            text-align: center;
-        }
-
-        .scanner-box {
-            width: 140px;
-            height: 140px;
-            border-radius: 24px;
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(168, 85, 247, 0.12));
-            border: 2px solid rgba(99, 102, 241, 0.35);
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 18px;
-            box-shadow: 0 12px 30px rgba(99, 102, 241, 0.16);
-        }
-
-        .scanner-box i {
-            font-size: 3.4rem;
-            color: #4f46e5;
-            opacity: 0.85;
-        }
-
-        .scanner-laser {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 4px;
-            background: linear-gradient(90deg, transparent, #4f46e5, #a855f7, transparent);
-            box-shadow: 0 0 14px #6366f1, 0 0 24px #a855f7;
-            animation: scanMove 1.4s ease-in-out infinite alternate;
-        }
-
-        @keyframes scanMove {
-            0% { top: 8%; }
-            100% { top: 88%; }
-        }
-
-        .scanner-text {
-            font-size: 1rem;
-            font-weight: 800;
-            color: #1e1b4b;
-            margin-bottom: 4px;
-        }
-
-        .scanner-subtext {
-            font-size: 0.8rem;
-            color: #64748b;
-            font-weight: 600;
-        }
-
-        .profile-view-container {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            width: 100%;
-        }
-
-        .profile-banner-top {
-            width: 100%;
-            margin-top: 6px;
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-            border-radius: 20px;
-            padding: 20px 18px;
-            color: white;
-            text-align: center;
-            position: relative;
-            z-index: 1;
-            margin-bottom: 16px;
-            box-shadow: 0 12px 28px rgba(79, 70, 229, 0.25);
-        }
-
-        .profile-abhyas-logo {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 2px auto 8px;
-        }
-
-        .profile-abhyas-logo img {
-            height: 34px;
-            width: auto;
-            max-width: 150px;
-            object-fit: contain;
-            display: block;
-            animation: abhyasModalFloat 3.4s ease-in-out infinite;
-        }
-
-        .profile-avatar-circle {
-            width: 62px;
-            height: 62px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.2);
-            border: 2.5px solid rgba(255, 255, 255, 0.85);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            font-weight: 800;
-            margin: 0 auto 8px;
-            letter-spacing: 1px;
-        }
-
-        .profile-student-name {
-            font-size: 1.05rem;
-            font-weight: 800;
-            line-height: 1.3;
-            margin-bottom: 6px;
-        }
-
-        .profile-verified-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: rgba(255, 255, 255, 0.2);
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.72rem;
-            font-weight: 700;
-        }
-
-        .profile-details-list {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 9px;
-            margin-bottom: 16px;
-        }
-
-        .profile-detail-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 11px 14px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-        }
-
-        .profile-detail-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: rgba(99, 102, 241, 0.1);
-            color: #4f46e5;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.9rem;
-            flex-shrink: 0;
-        }
-
-        .profile-detail-text {
-            min-width: 0;
-            flex: 1;
-        }
-
-        .profile-detail-label {
-            font-size: 0.68rem;
-            font-weight: 700;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-        }
-
-        .profile-detail-value {
-            font-size: 0.86rem;
-            font-weight: 700;
-            color: #0f172a;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .lab-perf-section {
-            width: 100%;
-            background: linear-gradient(145deg, #f8fafc 0%, #eef2ff 100%);
-            border: 1px solid rgba(99, 102, 241, 0.22);
-            border-radius: 18px;
-            padding: 16px;
-            margin-bottom: 16px;
-        }
-
-        .lab-perf-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 10px;
-        }
-
-        .lab-perf-title {
-            font-size: 0.8rem;
-            font-weight: 800;
-            color: #1e1b4b;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            display: flex;
-            align-items: center;
-            gap: 7px;
-        }
-
-        .lab-perf-title i {
-            color: #4f46e5;
-            font-size: 0.92rem;
-        }
-
-        .lab-perf-refresh {
-            background: #ffffff;
-            border: 1px solid rgba(99, 102, 241, 0.2);
-            color: #4f46e5;
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.78rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .lab-perf-refresh:hover {
-            background: #4f46e5;
-            color: #ffffff;
-        }
-
-        .lab-check-prompt {
-            text-align: center;
-            padding: 6px 2px 2px;
-        }
-
-        .lab-check-prompt p {
-            font-size: 0.78rem;
-            color: #64748b;
-            font-weight: 500;
-            margin-bottom: 11px;
-            line-height: 1.4;
-        }
-
-        .lab-check-btn {
-            width: 100%;
-            padding: 11px 16px;
-            border-radius: 12px;
-            border: none;
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-            color: #ffffff;
-            font-size: 0.85rem;
-            font-weight: 800;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
-            transition: all 0.2s ease;
-        }
-
-        .lab-check-btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 9px 20px rgba(79, 70, 229, 0.35);
-        }
-
-        .lab-check-btn:disabled {
-            opacity: 0.65;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .lab-perf-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 9px;
-        }
-
-        .lab-perf-box {
-            background: #ffffff;
-            border: 1px solid rgba(99, 102, 241, 0.14);
-            border-radius: 13px;
-            padding: 11px 12px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-        }
-
-        .lab-perf-label {
-            font-size: 0.7rem;
-            font-weight: 700;
-            color: #64748b;
-            margin-bottom: 3px;
-        }
-
-        .lab-perf-value {
-            font-size: 1.28rem;
-            font-weight: 800;
-            color: #4f46e5;
-            letter-spacing: -0.4px;
-        }
-
-        .lab-perf-box.muted-val .lab-perf-value {
-            color: #334155;
-        }
-
-        .lab-live-tests-wrap {
-            margin-top: 11px;
-            padding-top: 10px;
-            border-top: 1px dashed rgba(99, 102, 241, 0.22);
-        }
-
-        .lab-live-tests-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 7px;
-            font-size: 0.72rem;
-            font-weight: 800;
-            color: #334155;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-        }
-
-        .lab-test-badge {
-            background: #ffedd5;
-            color: #9a3412;
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-size: 0.68rem;
-            font-weight: 800;
-        }
-
-        .lab-test-badge.none {
-            background: #e2e8f0;
-            color: #475569;
-        }
-
-        .lab-test-card {
-            background: #fff7ed;
-            border: 1px solid #fed7aa;
-            border-radius: 11px;
-            padding: 9px 11px;
-            margin-bottom: 6px;
-        }
-
-        .lab-test-card:last-child {
-            margin-bottom: 0;
-        }
-
-        .lab-test-card-title {
-            font-size: 0.8rem;
-            font-weight: 800;
-            color: #9a3412;
-            margin-bottom: 2px;
-        }
-
-        .lab-test-card-meta {
-            font-size: 0.71rem;
-            font-weight: 600;
-            color: #c2410c;
-        }
-
-        .lab-perf-status {
-            font-size: 0.76rem;
-            font-weight: 600;
-            color: #64748b;
-            text-align: center;
-            padding: 8px 0;
-        }
-
-        .lab-perf-error {
-            font-size: 0.76rem;
-            font-weight: 700;
-            color: #dc2626;
-            text-align: center;
-            padding: 8px 0 2px;
-            display: none;
-        }
-
-        .logout-btn {
-            width: 100%;
-            padding: 12px;
-            border-radius: 14px;
-            border: 1px solid #fecaca;
-            background: #fef2f2;
-            color: #dc2626;
-            font-size: 0.88rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: all 0.2s ease;
-        }
-
-        .logout-btn:hover {
-            background: #fee2e2;
+            z-index: 10000;
         }
 
         .sidebar-overlay {
@@ -942,6 +351,8 @@
             flex: 1;
             position: relative;
             z-index: 1;
+            display: flex;
+            flex-direction: column;
         }
 
         body.portal-view-active {
@@ -950,11 +361,11 @@
 
         #dynamic-iframe-target-hub {
             width: 100%;
-            height: calc(100vh - 73px);
+            height: calc(100vh - 86px);
             border: none;
             display: none;
             position: fixed;
-            top: 73px;
+            top: 86px;
             left: 0;
             z-index: 9990;
             background: white;
@@ -966,7 +377,7 @@
 
         #portal-iframe-loader {
             position: fixed;
-            top: 73px;
+            top: 86px;
             left: 0;
             right: 0;
             bottom: 0;
@@ -1028,10 +439,11 @@
 
         .page {
             display: none;
-            padding: 105px 20px 60px;
+            padding: 112px 20px 60px;
             width: 100%;
             max-width: var(--max-width);
             margin: 0 auto;
+            flex: 1;
             animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
@@ -1376,7 +788,7 @@
             }
 
             .page {
-                padding-top: 120px;
+                padding-top: 126px;
             }
 
             .lab-banner {
@@ -1389,18 +801,18 @@
         }
 
         .feature-card {
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            padding: 32px 22px 26px;
+            padding: 34px 22px 28px;
             border-radius: 26px;
             box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.04), 0 2px 6px rgba(0, 0, 0, 0.02);
-            border: 1px solid rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.11);
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
-            gap: 16px;
+            gap: 14px;
             cursor: pointer;
             transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
             position: relative;
@@ -1432,24 +844,67 @@
         }
 
         .card-icon {
-            width: 60px;
-            height: 60px;
-            border-radius: 20px;
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.6rem;
-            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.12));
+            font-size: 1.55rem;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+            background: #eef2ff;
             color: #4f46e5;
-            border: 1px solid rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.14);
         }
 
         .feature-card:hover .card-icon {
-            transform: scale(1.12) rotate(3deg);
-            background: linear-gradient(135deg, #4f46e5, #7c3aed);
-            color: white;
-            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+            transform: scale(1.1) rotate(3deg);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.18);
+        }
+
+        /* Individual Study Essentials Card Icon Palettes */
+        #notes-card .card-icon {
+            background: #eef2ff;
+            color: #4f46e5;
+            border-color: rgba(79, 70, 229, 0.14);
+        }
+
+        #prev-papers-card .card-icon {
+            background: #fdf2f8;
+            color: #ec4899;
+            border-color: rgba(236, 72, 153, 0.14);
+        }
+
+        #notifications-card .card-icon {
+            background: #f0fdf4;
+            color: #22c55e;
+            border-color: rgba(34, 197, 94, 0.16);
+            box-shadow: 0 4px 16px rgba(34, 197, 94, 0.12);
+        }
+
+        #pdf-tools-card .card-icon {
+            background: #eff6ff;
+            color: #ef4444;
+            border-color: rgba(59, 130, 246, 0.14);
+        }
+
+        #feedback-card .card-icon {
+            background: #eef2ff;
+            color: #eab308;
+            border-color: rgba(99, 102, 241, 0.14);
+        }
+
+        #letter-templates-card .card-icon {
+            background: #f3e8ff;
+            color: #5b46e8;
+            border-color: rgba(139, 92, 246, 0.14);
+        }
+
+        #guidance-card .card-icon {
+            background: #eff6ff;
+            color: #2563eb;
+            border-color: rgba(37, 99, 235, 0.16);
+            font-size: 1.7rem;
         }
 
         .feature-card h4,
@@ -1484,157 +939,144 @@
             box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
         }
 
-        #courses-card {
-            display: none;
-        }
-
-        body.student-logged-in #courses-card {
-            display: flex;
-        }
-
-        footer {
-            text-align: center;
-            padding: 35px 20px 25px;
-            background: transparent;
-            color: #64748b;
-            font-size: 0.85rem;
-            font-weight: 600;
-            border-top: 1px solid rgba(99, 102, 241, 0.08);
-            width: 100%;
-            max-width: var(--max-width);
-            margin: 40px auto 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-        }
-
-        footer span.heart {
-            color: #ec4899;
-            display: inline-block;
-            animation: heartBeat 1.5s infinite;
-        }
-
-        @keyframes heartBeat {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.2); }
-        }
-
-        .lab-abhyas-badge {
+        .hot-badge {
             position: absolute;
-            top: 22px;
-            right: 22px;
+            top: 14px;
+            right: 14px;
+            background: linear-gradient(135deg, #f43f5e, #ef4444);
+            color: #ffffff;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.28);
+        }
+
+        /* Institutional Footer Styled in USEAS Web Theme */
+        .site-footer {
+            width: 100%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(238, 242, 255, 0.94) 100%);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border-top: 1px solid rgba(99, 102, 241, 0.16);
+            color: var(--text-main);
+            padding: 56px 24px 32px;
+            margin-top: auto;
+            position: relative;
             z-index: 2;
-            background: transparent;
-            padding: 0;
-            border: none;
-            box-shadow: none;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            justify-content: center;
-            gap: 2px;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-8px) scale(0.85);
-            pointer-events: none;
-            transition: opacity 0.55s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0.55s ease;
         }
 
-        .lab-powered-by {
-            font-family: 'Dancing Script', cursive;
-            font-size: 0.92rem;
-            font-weight: 700;
-            letter-spacing: 0.4px;
-            color: rgba(255, 255, 255, 0.92);
-            line-height: 1.1;
-            text-align: right;
-            text-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+        .footer-container {
+            max-width: var(--max-width);
+            margin: 0 auto;
         }
 
-        .lab-abhyas-badge img {
-            height: 36px;
-            width: auto;
-            max-width: 135px;
-            object-fit: contain;
-            display: block;
-            filter: drop-shadow(0.45px 0.45px 0 rgba(0, 0, 0, 0.65)) drop-shadow(-0.45px -0.45px 0 rgba(0, 0, 0, 0.65)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 36px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.15);
         }
 
         @media (min-width: 768px) {
-            .lab-abhyas-badge {
-                top: 26px;
-                right: 40px;
-            }
-
-            .lab-powered-by {
-                font-size: 1.08rem;
-            }
-
-            .lab-abhyas-badge img {
-                height: 48px;
-                max-width: 185px;
+            .footer-grid {
+                grid-template-columns: 1.35fr 1fr;
+                gap: 64px;
             }
         }
 
-        body.student-logged-in .lab-abhyas-badge {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0) scale(1);
+        .footer-college-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: 0.3px;
+            line-height: 1.45;
+            margin-bottom: 16px;
+            text-transform: uppercase;
         }
 
-        body.student-logged-in .lab-abhyas-badge img {
-            animation: abhyasLiveFloat 4.2s ease-in-out infinite;
-            will-change: transform, filter;
+        .footer-college-desc {
+            font-size: 0.88rem;
+            color: #475569;
+            line-height: 1.65;
+            max-width: 420px;
+            font-weight: 500;
         }
 
-        body.student-logged-in .lab-powered-by {
-            animation: poweredByLivePulse 4.2s ease-in-out infinite;
+        .footer-col-heading {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #4f46e5;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
         }
 
-        body.student-logged-in.badge-animating .lab-abhyas-badge {
-            animation: abhyasBadgePop 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+        .footer-contact-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
         }
 
-        @keyframes abhyasBadgePop {
-            0% { opacity: 0; transform: translateY(-10px) scale(0.75); }
-            60% { opacity: 1; transform: translateY(2px) scale(1.06); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
+        .footer-contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 0.88rem;
+            color: #1e293b;
+            font-weight: 500;
+            line-height: 1.55;
         }
 
-        @keyframes abhyasLiveFloat {
-            0%, 100% {
-                transform: perspective(500px) translateY(0) scale(1) rotateY(0deg) rotateZ(0deg);
-                filter: drop-shadow(0.45px 0.45px 0 rgba(0, 0, 0, 0.65)) drop-shadow(-0.45px -0.45px 0 rgba(0, 0, 0, 0.65)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.24));
-            }
-            25% {
-                transform: perspective(500px) translateY(-4px) scale(1.03) rotateY(6deg) rotateZ(1deg);
-                filter: drop-shadow(0.45px 0.45px 0 rgba(0, 0, 0, 0.65)) drop-shadow(-0.45px -0.45px 0 rgba(0, 0, 0, 0.65)) drop-shadow(0 5px 8px rgba(0, 0, 0, 0.28));
-            }
-            50% {
-                transform: perspective(500px) translateY(-6px) scale(1.05) rotateY(0deg) rotateZ(0deg);
-                filter: drop-shadow(0.45px 0.45px 0 rgba(0, 0, 0, 0.65)) drop-shadow(-0.45px -0.45px 0 rgba(0, 0, 0, 0.65)) drop-shadow(0 7px 10px rgba(0, 0, 0, 0.3));
-            }
-            75% {
-                transform: perspective(500px) translateY(-3px) scale(1.03) rotateY(-6deg) rotateZ(-1deg);
-                filter: drop-shadow(0.45px 0.45px 0 rgba(0, 0, 0, 0.65)) drop-shadow(-0.45px -0.45px 0 rgba(0, 0, 0, 0.65)) drop-shadow(0 4px 7px rgba(0, 0, 0, 0.26));
-            }
+        .footer-contact-item i {
+            color: #6366f1;
+            font-size: 0.95rem;
+            margin-top: 4px;
+            flex-shrink: 0;
         }
 
-        @keyframes poweredByLivePulse {
-            0%, 100% { opacity: 0.84; transform: translateY(0); }
-            50% { opacity: 1; transform: translateY(-2px); }
+        .footer-contact-item a {
+            color: #1e293b;
+            text-decoration: none;
+            transition: color 0.2s ease;
         }
 
-        @keyframes abhyasModalFloat {
-            0%, 100% {
-                transform: perspective(500px) translateY(0) scale(1) rotateY(0deg);
-                filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.12));
-            }
-            50% {
-                transform: perspective(500px) translateY(-4px) scale(1.035) rotateY(4deg);
-                filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.18));
-            }
+        .footer-contact-item a:hover {
+            color: #4f46e5;
+        }
+
+        .footer-bottom {
+            padding-top: 26px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-copyright {
+            font-size: 0.8rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .footer-dev-link {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #4f46e5;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: color 0.2s ease;
+        }
+
+        .footer-dev-link:hover {
+            color: #7c3aed;
         }
     </style>
 </head>
@@ -1679,144 +1121,6 @@
         </div>
     </div>
 
-    <div class="auth-modal-overlay" id="student-auth-modal" onclick="handleModalBackdropClick(event)">
-        <div class="auth-modal-card">
-            <button class="modal-close-btn" onclick="closeStudentModal()" aria-label="Close modal">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-
-            <div id="auth-form-view">
-                <div class="modal-header-logo">
-                    <img src="https://abhyas.ai/beta/assets/img/logo.png" alt="Abhyas Logo">
-                </div>
-                <h3 class="auth-modal-title">Login</h3>
-                <p class="auth-modal-subtitle">Enter your 10-digit SUC code to access your profile</p>
-
-                <div class="suc-input-group">
-                    <label for="suc-code-input">10-Digit SUC Number</label>
-                    <input type="text" id="suc-code-input" class="suc-input-field" maxlength="10" inputmode="numeric"
-                        placeholder="25xxxxxxxx" onkeydown="if(event.key==='Enter') submitSucLogin()">
-                </div>
-
-                <button class="suc-submit-btn" onclick="submitSucLogin()">
-                    <i class="fa-solid fa-right-to-bracket"></i> Verify & Login
-                </button>
-
-                <div class="auth-error-msg" id="suc-error-msg">
-                    <i class="fa-solid fa-circle-exclamation"></i>
-                    <span id="suc-error-text">The entered SUC code is wrong or invalid.</span>
-                </div>
-            </div>
-
-            <div class="scanner-container" id="auth-scanning-view">
-                <div class="scanner-box">
-                    <div class="scanner-laser"></div>
-                    <i class="fa-solid fa-fingerprint"></i>
-                </div>
-                <div class="scanner-text">Scanning Student Record...</div>
-                <div class="scanner-subtext" id="scanning-suc-label">Verifying SUC Code</div>
-            </div>
-
-            <div class="profile-view-container" id="auth-profile-view">
-                <div class="profile-abhyas-logo">
-                    <img src="https://abhyas.ai/beta/assets/img/logo.png" alt="Abhyas Logo">
-                </div>
-                <div class="profile-banner-top">
-                    <div class="profile-avatar-circle" id="prof-avatar">RM</div>
-                    <div class="profile-student-name" id="prof-name">STUDENT NAME</div>
-                    <div class="profile-verified-tag">
-                        <i class="fa-solid fa-circle-check"></i> Verified Aditya Student
-                    </div>
-                </div>
-
-                <div class="profile-details-list">
-                    <div class="profile-detail-item">
-                        <div class="profile-detail-icon"><i class="fa-solid fa-hashtag"></i></div>
-                        <div class="profile-detail-text">
-                            <div class="profile-detail-label">SUC Number</div>
-                            <div class="profile-detail-value" id="prof-suc">-</div>
-                        </div>
-                    </div>
-
-                    <div class="profile-detail-item">
-                        <div class="profile-detail-icon"><i class="fa-solid fa-users-rectangle"></i></div>
-                        <div class="profile-detail-text">
-                            <div class="profile-detail-label">Group / Course</div>
-                            <div class="profile-detail-value" id="prof-group">-</div>
-                        </div>
-                    </div>
-
-                    <div class="profile-detail-item">
-                        <div class="profile-detail-icon"><i class="fa-solid fa-envelope"></i></div>
-                        <div class="profile-detail-text">
-                            <div class="profile-detail-label">Email Address</div>
-                            <div class="profile-detail-value" id="prof-email">-</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="lab-perf-section" id="abhyas-lab-perf-section">
-                    <div class="lab-perf-header">
-                        <div class="lab-perf-title">
-                            <i class="fa-solid fa-laptop-code"></i> Abhyas Lab Performance
-                        </div>
-                        <button class="lab-perf-refresh" id="lab-refresh-btn" onclick="checkAbhyasLabPerformance()" title="Refresh Lab Stats">
-                            <i class="fa-solid fa-rotate-right" id="lab-refresh-icon"></i>
-                        </button>
-                    </div>
-
-                    <div class="lab-check-prompt" id="lab-check-prompt">
-                        <p>Click below to check your coding activity days, submitted programs, and live exams.</p>
-                        <button class="lab-check-btn" id="lab-check-btn" onclick="checkAbhyasLabPerformance()">
-                            <i class="fa-solid fa-magnifying-glass-chart"></i> Check
-                        </button>
-                    </div>
-
-                    <div id="lab-perf-loading" class="lab-perf-status" style="display: none;">
-                        <i class="fa-solid fa-circle-notch fa-spin"></i> Fetching Abhyas Lab performance...
-                    </div>
-
-                    <div id="lab-perf-error" class="lab-perf-error"></div>
-
-                    <div id="lab-perf-content" style="display: none;">
-                        <div class="lab-perf-grid">
-                            <div class="lab-perf-box">
-                                <div class="lab-perf-label">Coding Days</div>
-                                <div class="lab-perf-value" id="lab-coding-days">0</div>
-                            </div>
-                            <div class="lab-perf-box">
-                                <div class="lab-perf-label">Programs Submitted</div>
-                                <div class="lab-perf-value" id="lab-programs-submitted">0</div>
-                            </div>
-                            <div class="lab-perf-box">
-                                <div class="lab-perf-label">Programs Missed</div>
-                                <div class="lab-perf-value" id="lab-programs-missed">0</div>
-                            </div>
-                            <div class="lab-perf-box muted-val">
-                                <div class="lab-perf-label">Days Active</div>
-                                <div class="lab-perf-value" id="lab-days-active">0</div>
-                            </div>
-                        </div>
-
-                        <div class="lab-live-tests-wrap">
-                            <div class="lab-live-tests-head">
-                                <span>Open Challenges / Live Tests</span>
-                                <span class="lab-test-badge none" id="lab-test-badge">0 Open</span>
-                            </div>
-                            <div id="lab-live-tests-list">
-                                <div class="lab-perf-status">No open tests available right now.</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <button class="logout-btn" onclick="logoutStudent()">
-                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
-                </button>
-            </div>
-        </div>
-    </div>
-
     <header id="main-header">
         <div class="header-left-group">
             <button class="header-btn" id="menu-btn" onclick="toggleSidebar()" aria-label="Open menu"><i
@@ -1825,11 +1129,8 @@
                     class="fa-solid fa-arrow-left"></i></button>
         </div>
         <div class="logo-container" onclick="showPage('home')">USEAS</div>
-        <div style="display: flex; gap: 10px; pointer-events: auto;">
-            <button class="student-login-btn" id="student-login-btn" onclick="openStudentModal()">
-                <i class="fa-solid fa-right-to-bracket"></i>
-                <span id="header-login-label">Login</span>
-            </button>
+        <div class="header-right-group">
+            <img class="header-right-logo" src="https://file.garden/abrK4_rpWxJegn7w/Gemini_Generated_Image_ydzzrkydzzrkydzz.png" alt="Logo">
         </div>
     </header>
 
@@ -1876,7 +1177,7 @@
                         <div class="pulse-box">
                             <div class="dot"></div> LIVE NOW
                         </div>
-                        <h2 style="margin: 16px 0 8px; font-weight: 800; letter-spacing: -0.5px;">Abhyas Lab Keys</h2>
+                        <h2 style="margin: 16px 0 8px; font-weight: 800; letter-spacing: -0.5px;">Abhyas Lab</h2>
                         <p style="font-size: 0.95rem; opacity: 0.92; margin-bottom: 22px; font-weight: 500;">Get instant
                             solutions for your lab codes with one click.</p>
                         <div class="lab-btn-group">
@@ -1889,10 +1190,6 @@
                                     class="fa-solid fa-arrow-right"></i></button>
                         </div>
                     </div>
-                    <div class="lab-abhyas-badge">
-                        <img src="https://abhyas.ai/beta/assets/img/logo.png" alt="Abhyas Logo">
-                        <span class="lab-powered-by">Powered by</span>
-                    </div>
                     <i class="fa-solid fa-code"
                         style="font-size: 9rem; opacity: 0.12; position: absolute; right: 25px; bottom: 10px;"></i>
                 </div>
@@ -1902,156 +1199,196 @@
                 <h3>Study Essentials</h3>
             </div>
 
-            <div class="main-grid" id="dynamic-study-essentials-grid"></div>
+            <div class="main-grid" id="dynamic-study-essentials-grid">
+                <div class="feature-card" id="notes-card"
+                    onclick="triggerDirectPortalView('https://www.useas.online/studyhubv2/')">
+                    <span class="hot-badge">HOT</span>
+                    <div class="card-icon"><i class="fa-solid fa-book-open"></i></div>
+                    <h4>NOTES</h4>
+                    <p>Detailed PDF files</p>
+                </div>
+
+                <div class="feature-card" id="prev-papers-card"
+                    onclick="triggerDirectPortalView('https://www.useas.online/paperhub/')">
+                    <div class="card-icon"><i class="fa-solid fa-file-lines"></i></div>
+                    <h4>Prev Papers</h4>
+                    <p>Exam Prep</p>
+                </div>
+
+                <div class="feature-card" id="notifications-card"
+                    onclick="triggerDirectPortalView('https://www.useas.online/notifications')">
+                    <div class="card-icon"><i class="fa-solid fa-bullhorn"></i></div>
+                    <h4>Notifications</h4>
+                    <p>Latest updates(keys)</p>
+                </div>
+
+                <div class="feature-card" id="pdf-tools-card"
+                    onclick="triggerDirectPortalView('https://www.useas.online/pdftools')">
+                    <div class="card-icon"><i class="fa-solid fa-file-pdf"></i></div>
+                    <h4>PDF Tools</h4>
+                    <p>Merge &amp; Convert</p>
+                </div>
+
+                <div class="feature-card" id="feedback-card"
+                    onclick="triggerDirectPortalView('https://www.useas.online/feedback')">
+                    <div class="card-icon"><i class="fa-solid fa-star"></i></div>
+                    <h4>Feedback</h4>
+                    <p>Rate your Experience</p>
+                </div>
+
+                <div class="feature-card" id="letter-templates-card"
+                    onclick="triggerDirectPortalView('https://www.useas.online/letterhub')">
+                    <div class="card-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
+                    <h4>Letter Templates</h4>
+                    <p>Access &amp; generate</p>
+                </div>
+
+                <div class="feature-card" id="guidance-card"
+                    onclick="triggerDirectPortalView('https://useasonline.github.io/gudience/')">
+                    <div class="card-icon"><i class="fa-brands fa-youtube"></i></div>
+                    <h4>Guidance</h4>
+                    <p>Career &amp; study roadmap</p>
+                </div>
+            </div>
+
             <script>
                 (function () {
                     const grid = document.getElementById('dynamic-study-essentials-grid');
                     if (!grid) return;
 
-                    function removeUnwantedCards() {
-                        const crtCard = document.getElementById('crt-exams-card');
-                        if (crtCard) crtCard.remove();
+                    const STUDY_ESSENTIALS_HTML = `
+                        <div class="feature-card" id="notes-card"
+                            onclick="triggerDirectPortalView('https://www.useas.online/studyhubv2/')">
+                            <span class="hot-badge">HOT</span>
+                            <div class="card-icon"><i class="fa-solid fa-book-open"></i></div>
+                            <h4>NOTES</h4>
+                            <p>Detailed PDF files</p>
+                        </div>
 
-                        const cards = document.querySelectorAll('.feature-card, .menu-link');
-                        cards.forEach(card => {
-                            const text = (card.textContent || '').trim().toLowerCase();
-                            const onclick = (card.getAttribute('onclick') || '').toLowerCase();
-                            if (
-                                text === 'short notes' ||
-                                text.includes('short notes') ||
-                                text === 'crt exams' ||
-                                text.includes('crt exams') ||
-                                text.includes('crtexams') ||
-                                text.includes('my profile') ||
-                                text.includes('student info') ||
-                                onclick.includes('anikingloginuseas')
-                            ) {
-                                card.remove();
-                            }
-                        });
-                    }
+                        <div class="feature-card" id="prev-papers-card"
+                            onclick="triggerDirectPortalView('https://www.useas.online/paperhub/')">
+                            <div class="card-icon"><i class="fa-solid fa-file-lines"></i></div>
+                            <h4>Prev Papers</h4>
+                            <p>Exam Prep</p>
+                        </div>
 
-                    function ensureLetterTemplatesCard() {
-                        if (document.getElementById('letter-templates-card')) return;
-                        const letterCard = document.createElement('div');
-                        letterCard.className = 'feature-card';
-                        letterCard.id = 'letter-templates-card';
-                        letterCard.setAttribute('onclick', "triggerDirectPortalView('https://www.useas.online/letterhub')");
-                        letterCard.innerHTML = `
+                        <div class="feature-card" id="notifications-card"
+                            onclick="triggerDirectPortalView('https://www.useas.online/notifications')">
+                            <div class="card-icon"><i class="fa-solid fa-bullhorn"></i></div>
+                            <h4>Notifications</h4>
+                            <p>Latest updates(keys)</p>
+                        </div>
+
+                        <div class="feature-card" id="pdf-tools-card"
+                            onclick="triggerDirectPortalView('https://www.useas.online/pdftools')">
+                            <div class="card-icon"><i class="fa-solid fa-file-pdf"></i></div>
+                            <h4>PDF Tools</h4>
+                            <p>Merge &amp; Convert</p>
+                        </div>
+
+                        <div class="feature-card" id="feedback-card"
+                            onclick="triggerDirectPortalView('https://www.useas.online/feedback')">
+                            <div class="card-icon"><i class="fa-solid fa-star"></i></div>
+                            <h4>Feedback</h4>
+                            <p>Rate your Experience</p>
+                        </div>
+
+                        <div class="feature-card" id="letter-templates-card"
+                            onclick="triggerDirectPortalView('https://www.useas.online/letterhub')">
                             <div class="card-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
                             <h4>Letter Templates</h4>
-                            <p>Access & generate</p>
-                        `;
-                        grid.appendChild(letterCard);
-                    }
+                            <p>Access &amp; generate</p>
+                        </div>
 
-                    function ensureCoursesCard() {
-                        let coursesCard = document.getElementById('courses-card');
-                        if (!coursesCard) {
-                            coursesCard = document.createElement('div');
-                            coursesCard.className = 'feature-card';
-                            coursesCard.id = 'courses-card';
-                            coursesCard.setAttribute('onclick', "triggerDirectPortalView('https://useasonline.github.io/useascourses/')");
-                            coursesCard.innerHTML = `
-                                <span class="new-badge">New</span>
-                                <div class="card-icon"><i class="fa-solid fa-graduation-cap"></i></div>
-                                <h4>Courses</h4>
-                                <p>Skill courses & certificates</p>
-                            `;
-                            grid.appendChild(coursesCard);
+                        <div class="feature-card" id="guidance-card"
+                            onclick="triggerDirectPortalView('https://useasonline.github.io/gudience/')">
+                            <div class="card-icon"><i class="fa-brands fa-youtube"></i></div>
+                            <h4>Guidance</h4>
+                            <p>Career &amp; study roadmap</p>
+                        </div>
+                    `;
+
+                    const EXPECTED_IDS = [
+                        'notes-card',
+                        'prev-papers-card',
+                        'notifications-card',
+                        'pdf-tools-card',
+                        'feedback-card',
+                        'letter-templates-card',
+                        'guidance-card'
+                    ];
+
+                    function enforceExactStudyEssentials() {
+                        const cards = Array.from(grid.querySelectorAll('.feature-card'));
+                        const currentIds = cards.map(c => c.id);
+                        const isExactMatch =
+                            currentIds.length === EXPECTED_IDS.length &&
+                            EXPECTED_IDS.every((id, index) => currentIds[index] === id);
+
+                        if (!isExactMatch) {
+                            grid.innerHTML = STUDY_ESSENTIALS_HTML;
                         }
+
+                        try {
+                            localStorage.setItem('useas_study_essentials_cache', grid.innerHTML);
+                        } catch (e) { }
                     }
 
-                    function updateEssentialCardsLinks() {
-                        const paperHubCard = document.getElementById('paper-hub-card');
-                        if (paperHubCard) paperHubCard.remove();
+                    enforceExactStudyEssentials();
 
-                        const cards = document.querySelectorAll('.feature-card');
-                        cards.forEach(card => {
-                            if (card.id === 'courses-card') return;
-                            const text = (card.textContent || '').trim().toLowerCase();
-                            const rawOnclick = card.getAttribute('onclick') || '';
-                            const onclick = rawOnclick.toLowerCase();
-                            const titleEl = card.querySelector('h4, h3');
-                            const hasBellIcon = !!card.querySelector('.fa-bell, .fa-bullhorn');
-
-                            if (
-                                text.includes('prev paper') ||
-                                text.includes('previous paper') ||
-                                text.includes('paper hub') ||
-                                text.includes('paperhub') ||
-                                text === 'papers'
-                            ) {
-                                card.setAttribute('onclick', "triggerDirectPortalView('https://www.useas.online/paperhub/')");
-                            } else if (text.includes('notes') && !text.includes('short')) {
-                                card.setAttribute('onclick', "triggerDirectPortalView('https://www.useas.online/studyhubv2/')");
-                            } else if (
-                                text.includes('alert') ||
-                                text.includes('notification') ||
-                                onclick.includes('notification') ||
-                                onclick.includes('alert') ||
-                                hasBellIcon
-                            ) {
-                                if (titleEl) {
-                                    titleEl.textContent = 'Notifications';
-                                }
-                                card.setAttribute('onclick', "triggerDirectPortalView('https://www.useas.online/notifications')");
-                            } else if (text.includes('pdf')) {
-                                card.setAttribute('onclick', "triggerDirectPortalView('https://www.useas.online/pdftools')");
-                            } else if (text.includes('feedback')) {
-                                card.setAttribute('onclick', "triggerDirectPortalView('https://www.useas.online/feedback')");
-                            } else if (rawOnclick.includes('window.open(')) {
-                                const match = rawOnclick.match(/window\.open\(\s*['"]([^'"]+)['"]/i);
-                                if (match && match[1]) {
-                                    card.setAttribute('onclick', `triggerDirectPortalView('${match[1]}')`);
-                                }
-                            }
-                        });
-                    }
-
-                    function ensureCustomCards() {
-                        removeUnwantedCards();
-                        ensureLetterTemplatesCard();
-                        ensureCoursesCard();
-                        updateEssentialCardsLinks();
-                    }
-
-                    try {
-                        const cached = localStorage.getItem('useas_study_essentials_cache');
-                        if (cached && cached.trim().length > 10) {
-                            grid.innerHTML = cached;
-                        }
-                    } catch (e) { }
-
-                    ensureCustomCards();
-
-                    try {
-                        localStorage.setItem('useas_study_essentials_cache', grid.innerHTML);
-                    } catch (e) { }
-
+                    let isRestoring = false;
                     const observer = new MutationObserver(function () {
-                        if (grid.children.length > 0) {
-                            ensureCustomCards();
-                            try {
-                                localStorage.setItem('useas_study_essentials_cache', grid.innerHTML);
-                            } catch (e) { }
+                        if (isRestoring) return;
+                        isRestoring = true;
+                        try {
+                            enforceExactStudyEssentials();
+                        } finally {
+                            isRestoring = false;
                         }
                     });
                     observer.observe(grid, { childList: true, subtree: true });
                 })();
             </script>
-
-            <footer>
-                <div>&copy; <span id="main-year"></span> USEAS For adityans. Built with <span
-                        class="heart">&hearts;</span></div>
-            </footer>
-            <script>
-                document.getElementById("main-year").textContent = new Date().getFullYear();
-            </script>
         </div>
+
+        <footer class="site-footer">
+            <div class="footer-container">
+                <div class="footer-grid">
+                    <div>
+                        <h4 class="footer-college-title">ADITYA DEGREE COLLEGE<br>RAJAHMUNDRY AUTONOMOUS</h4>
+                        <p class="footer-college-desc">Shaping disciplined, industry-ready graduates through academic rigor, innovation expos, community service, and premier campus placements.</p>
+                    </div>
+
+                    <div>
+                        <h5 class="footer-col-heading">CAMPUS CONTACT</h5>
+                        <div class="footer-contact-list">
+                            <div class="footer-contact-item">
+                                <i class="fa-solid fa-location-dot"></i>
+                                <span>Near APSRTC Complex, Tadithota,<br>Rajamahendravaram (Rajahmundry), Andhra Pradesh 533103</span>
+                            </div>
+                            <div class="footer-contact-item">
+                                <i class="fa-solid fa-phone"></i>
+                                <span><a href="tel:+919866076668">98660 76668</a>, <a href="tel:+919000376664">90003 76664</a></span>
+                            </div>
+                            <div class="footer-contact-item">
+                                <i class="fa-regular fa-envelope"></i>
+                                <a href="mailto:adcrjy@aditya.ac.in">adcrjy@aditya.ac.in</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footer-bottom">
+                    <div class="footer-copyright">&copy; <span id="main-year"></span> ADITYA DEGREE COLLEGE RAJAHMUNDRY AUTONOMOUS. All Rights Reserved.</div>
+                    <button type="button" class="footer-dev-link" onclick="triggerDirectPortalView('https://revanthreddy150.github.io/aboutus/')">About Development Team</button>
+                </div>
+            </div>
+        </footer>
     </div>
 
     <script>
+        document.getElementById("main-year").textContent = new Date().getFullYear();
+
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('overlay');
@@ -2082,7 +1419,7 @@
             const loader = document.getElementById('portal-iframe-loader');
             if (!header) return;
 
-            const h = header.offsetHeight || 73;
+            const h = header.offsetHeight || 86;
             if (iframeHub) {
                 iframeHub.style.top = `${h}px`;
                 iframeHub.style.height = `calc(100vh - ${h}px)`;
@@ -2350,346 +1687,6 @@
         window.showPage = showPage;
         window.goBackPortalStep = goBackPortalStep;
         window.triggerDirectPortalView = triggerDirectPortalView;
-
-        const STUDENT_STORAGE_KEY = 'useas_logged_student_v1';
-        const LAB_PERF_STORAGE_KEY = 'useas_abhyas_lab_perf_v1';
-        const LOGIN_ATTEMPT_KEY = 'useas_login_attempts_v1';
-        const ABHYAS_LAB_WORKER_URL = 'https://flat-meadow-8091.mentalprasad2001.workers.dev/';
-
-        let badgeAnimTimer = null;
-        let pendingHomeBadgeAnimation = false;
-
-        function triggerLabBadgeAnimation() {
-            const body = document.body;
-            if (!body) return;
-
-            body.classList.remove('badge-animating');
-            void body.offsetWidth;
-            body.classList.add('badge-animating');
-
-            clearTimeout(badgeAnimTimer);
-            badgeAnimTimer = setTimeout(() => {
-                body.classList.remove('badge-animating');
-            }, 1000);
-        }
-
-        function applyLoggedInState(isLoggedIn, animateBadge) {
-            const body = document.body;
-            if (!body) return;
-
-            if (isLoggedIn) {
-                body.classList.add('student-logged-in');
-                if (animateBadge) {
-                    triggerLabBadgeAnimation();
-                }
-            } else {
-                clearTimeout(badgeAnimTimer);
-                pendingHomeBadgeAnimation = false;
-                body.classList.remove('student-logged-in', 'badge-animating');
-            }
-        }
-
-        function getSavedStudent() {
-            try {
-                const raw = localStorage.getItem(STUDENT_STORAGE_KEY);
-                return raw ? JSON.parse(raw) : null;
-            } catch (e) {
-                return null;
-            }
-        }
-
-        function getSavedLabPerf() {
-            try {
-                const raw = localStorage.getItem(LAB_PERF_STORAGE_KEY);
-                return raw ? JSON.parse(raw) : null;
-            } catch (e) {
-                return null;
-            }
-        }
-
-        function updateHeaderLoginButton(animateBadge = false) {
-            const btn = document.getElementById('student-login-btn');
-            const student = getSavedStudent();
-
-            if (student && student.name) {
-                const firstName = student.name.trim().split(/\s+/)[0];
-                btn.classList.add('logged-in');
-                btn.innerHTML = `<i class="fa-solid fa-circle-user"></i><span>${firstName}</span>`;
-                applyLoggedInState(true, animateBadge);
-            } else {
-                btn.classList.remove('logged-in');
-                btn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i><span id="header-login-label">Login</span>`;
-                applyLoggedInState(false, false);
-            }
-        }
-
-        function switchModalView(viewName) {
-            document.getElementById('auth-form-view').style.display = viewName === 'form' ? 'block' : 'none';
-            document.getElementById('auth-scanning-view').style.display = viewName === 'scanning' ? 'flex' : 'none';
-            document.getElementById('auth-profile-view').style.display = viewName === 'profile' ? 'flex' : 'none';
-        }
-
-        function resetAbhyasLabSectionUI() {
-            document.getElementById('lab-check-prompt').style.display = 'block';
-            document.getElementById('lab-perf-loading').style.display = 'none';
-            document.getElementById('lab-perf-error').style.display = 'none';
-            document.getElementById('lab-perf-content').style.display = 'none';
-            document.getElementById('lab-refresh-btn').style.display = 'none';
-        }
-
-        function renderAbhyasLabPerformance(labData) {
-            const act = (labData && labData.activity_summary) || {};
-            const tests = (labData && labData.live_tests) || [];
-
-            document.getElementById('lab-coding-days').textContent = act.coding_days ?? 0;
-            document.getElementById('lab-programs-submitted').textContent = act.programs_submitted ?? 0;
-            document.getElementById('lab-programs-missed').textContent = act.programs_missed ?? 0;
-            document.getElementById('lab-days-active').textContent = act.days_active ?? 0;
-
-            const badge = document.getElementById('lab-test-badge');
-            const listEl = document.getElementById('lab-live-tests-list');
-
-            if (tests.length > 0) {
-                badge.textContent = `${tests.length} Open`;
-                badge.classList.remove('none');
-                listEl.innerHTML = tests.map(t => `
-                    <div class="lab-test-card">
-                        <div class="lab-test-card-title">${t.name} ${t.papercode ? `(#${t.papercode})` : ''}</div>
-                        <div class="lab-test-card-meta">
-                            Status: ${t.status || 'Active'}${t.language ? ` • ${t.language}` : ''}${t.duration ? ` • ${t.duration}` : ''}
-                        </div>
-                    </div>
-                `).join('');
-            } else {
-                badge.textContent = '0 Open';
-                badge.classList.add('none');
-                listEl.innerHTML = `<div class="lab-perf-status">No open tests available right now.</div>`;
-            }
-
-            document.getElementById('lab-check-prompt').style.display = 'none';
-            document.getElementById('lab-perf-loading').style.display = 'none';
-            document.getElementById('lab-perf-error').style.display = 'none';
-            document.getElementById('lab-perf-content').style.display = 'block';
-            document.getElementById('lab-refresh-btn').style.display = 'flex';
-        }
-
-        async function checkAbhyasLabPerformance() {
-            const saved = getSavedStudent();
-            if (!saved || !saved.suc) return;
-
-            const promptEl = document.getElementById('lab-check-prompt');
-            const loaderEl = document.getElementById('lab-perf-loading');
-            const contentEl = document.getElementById('lab-perf-content');
-            const errorEl = document.getElementById('lab-perf-error');
-            const checkBtn = document.getElementById('lab-check-btn');
-            const refreshIcon = document.getElementById('lab-refresh-icon');
-
-            promptEl.style.display = 'none';
-            errorEl.style.display = 'none';
-            loaderEl.style.display = 'block';
-            if (contentEl.style.display === 'block') {
-                contentEl.style.opacity = '0.45';
-            }
-            if (checkBtn) checkBtn.disabled = true;
-            if (refreshIcon) refreshIcon.classList.add('fa-spin');
-
-            try {
-                const res = await fetch(ABHYAS_LAB_WORKER_URL, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ suc: saved.suc })
-                });
-                const data = await res.json();
-
-                if (res.ok && data && data.status === 'success') {
-                    try {
-                        localStorage.setItem(LAB_PERF_STORAGE_KEY, JSON.stringify({ suc: saved.suc, data: data }));
-                    } catch (e) { }
-                    renderAbhyasLabPerformance(data);
-                } else {
-                    throw new Error((data && data.message) || 'Unable to fetch lab performance.');
-                }
-            } catch (err) {
-                loaderEl.style.display = 'none';
-                errorEl.textContent = err.message || 'Unable to fetch lab performance. Try again.';
-                errorEl.style.display = 'block';
-                if (contentEl.style.display !== 'block') {
-                    promptEl.style.display = 'block';
-                }
-            } finally {
-                contentEl.style.opacity = '1';
-                if (checkBtn) checkBtn.disabled = false;
-                if (refreshIcon) refreshIcon.classList.remove('fa-spin');
-            }
-        }
-
-        function populateProfileView(student) {
-            const name = student.name || 'Student';
-            const parts = name.trim().split(/\s+/);
-            const initials = parts.length > 1
-                ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
-                : name.slice(0, 2).toUpperCase();
-
-            document.getElementById('prof-avatar').textContent = initials;
-            document.getElementById('prof-name').textContent = name;
-            document.getElementById('prof-suc').textContent = student.suc || '-';
-            document.getElementById('prof-group').textContent = student.group || '-';
-            document.getElementById('prof-email').textContent = student.email || '-';
-
-            const cachedPerf = getSavedLabPerf();
-            if (cachedPerf && cachedPerf.suc === student.suc && cachedPerf.data) {
-                renderAbhyasLabPerformance(cachedPerf.data);
-            } else {
-                resetAbhyasLabSectionUI();
-            }
-        }
-
-        function openStudentModal() {
-            closeSidebar();
-            const modal = document.getElementById('student-auth-modal');
-            const errorBox = document.getElementById('suc-error-msg');
-            errorBox.style.display = 'none';
-
-            const saved = getSavedStudent();
-            if (saved && saved.name) {
-                populateProfileView(saved);
-                switchModalView('profile');
-            } else {
-                document.getElementById('suc-code-input').value = '';
-                switchModalView('form');
-                setTimeout(() => document.getElementById('suc-code-input').focus(), 100);
-            }
-
-            modal.classList.add('active');
-        }
-
-        function closeStudentModal() {
-            document.getElementById('student-auth-modal').classList.remove('active');
-            if (pendingHomeBadgeAnimation && document.body.classList.contains('student-logged-in')) {
-                pendingHomeBadgeAnimation = false;
-                setTimeout(triggerLabBadgeAnimation, 120);
-            }
-        }
-
-        function handleModalBackdropClick(e) {
-            if (e.target.id === 'student-auth-modal') {
-                closeStudentModal();
-            }
-        }
-
-        function checkLoginCooldown() {
-            try {
-                const raw = localStorage.getItem(LOGIN_ATTEMPT_KEY);
-                if (!raw) return 0;
-                const data = JSON.parse(raw);
-                if (data.count >= 5 && Date.now() < data.lockUntil) {
-                    return Math.ceil((data.lockUntil - Date.now()) / 1000);
-                }
-                if (Date.now() >= data.lockUntil) {
-                    localStorage.removeItem(LOGIN_ATTEMPT_KEY);
-                }
-            } catch (e) { }
-            return 0;
-        }
-
-        function recordFailedLogin() {
-            try {
-                const raw = localStorage.getItem(LOGIN_ATTEMPT_KEY);
-                const data = raw ? JSON.parse(raw) : { count: 0, lockUntil: 0 };
-                data.count += 1;
-                if (data.count >= 5) {
-                    data.lockUntil = Date.now() + 60 * 1000;
-                }
-                localStorage.setItem(LOGIN_ATTEMPT_KEY, JSON.stringify(data));
-            } catch (e) { }
-        }
-
-        async function submitSucLogin() {
-            const inputEl = document.getElementById('suc-code-input');
-            const errorBox = document.getElementById('suc-error-msg');
-            const errorText = document.getElementById('suc-error-text');
-            const suc = inputEl.value.trim();
-
-            errorBox.style.display = 'none';
-
-            const waitSec = checkLoginCooldown();
-            if (waitSec > 0) {
-                errorText.textContent = `Too many attempts. Try again in ${waitSec}s.`;
-                errorBox.style.display = 'flex';
-                return;
-            }
-
-            if (!/^\d{10}$/.test(suc)) {
-                errorText.textContent = 'The entered SUC code is wrong or invalid.';
-                errorBox.style.display = 'flex';
-                return;
-            }
-
-            document.getElementById('scanning-suc-label').textContent = `Verifying SUC: ${suc}`;
-            switchModalView('scanning');
-
-            try {
-                const minScanDelay = new Promise(resolve => setTimeout(resolve, 1400));
-                const apiRequest = fetch('https://student-api.mentalprasad2001.workers.dev/', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ suc: suc })
-                }).then(res => res.json());
-
-                const [result] = await Promise.all([apiRequest, minScanDelay]);
-
-                if (result && result.status === 'success' && result.data && result.data.name) {
-                    try {
-                        localStorage.removeItem(LOGIN_ATTEMPT_KEY);
-                    } catch (e) { }
-
-                    const studentRecord = {
-                        suc: suc,
-                        name: result.data.name,
-                        email: result.data.email || 'Not Available',
-                        group: result.data.group || 'Not Available'
-                    };
-
-                    try {
-                        localStorage.setItem(STUDENT_STORAGE_KEY, JSON.stringify(studentRecord));
-                    } catch (e) { }
-
-                    pendingHomeBadgeAnimation = true;
-                    updateHeaderLoginButton(true);
-                    populateProfileView(studentRecord);
-                    switchModalView('profile');
-                } else {
-                    recordFailedLogin();
-                    switchModalView('form');
-                    errorText.textContent = (result && result.message) ? result.message : 'The entered SUC code is wrong or invalid.';
-                    errorBox.style.display = 'flex';
-                }
-            } catch (err) {
-                recordFailedLogin();
-                switchModalView('form');
-                errorText.textContent = 'The entered SUC code is wrong or invalid.';
-                errorBox.style.display = 'flex';
-            }
-        }
-
-        function logoutStudent() {
-            try {
-                localStorage.removeItem(STUDENT_STORAGE_KEY);
-                localStorage.removeItem(LAB_PERF_STORAGE_KEY);
-            } catch (e) { }
-            updateHeaderLoginButton();
-            resetAbhyasLabSectionUI();
-            document.getElementById('suc-code-input').value = '';
-            document.getElementById('suc-error-msg').style.display = 'none';
-            switchModalView('form');
-        }
-
-        updateHeaderLoginButton(false);
-        document.addEventListener('DOMContentLoaded', () => updateHeaderLoginButton(false));
     </script>
 
     <script type="module">
