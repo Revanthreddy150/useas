@@ -32,7 +32,7 @@
             --max-width: 1120px;
         }
 
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
@@ -907,6 +907,12 @@
             font-size: 1.7rem;
         }
 
+        #courses-card .card-icon {
+            background: #eef2ff;
+            color: #4f46e5;
+            border-color: rgba(79, 70, 229, 0.16);
+        }
+
         .feature-card h4,
         .feature-card h3 {
             font-size: 1.02rem;
@@ -1249,6 +1255,14 @@
                     <h4>Guidance</h4>
                     <p>Career &amp; study roadmap</p>
                 </div>
+
+                <div class="feature-card" id="courses-card"
+                    onclick="triggerDirectPortalView('https://useasonline.github.io/useascourses/')">
+                    <span class="new-badge">NEW</span>
+                    <div class="card-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                    <h4>Courses</h4>
+                    <p>Guided learning tracks</p>
+                </div>
             </div>
 
             <script>
@@ -1306,6 +1320,14 @@
                             <h4>Guidance</h4>
                             <p>Career &amp; study roadmap</p>
                         </div>
+
+                        <div class="feature-card" id="courses-card"
+                            onclick="triggerDirectPortalView('https://useasonline.github.io/useascourses/')">
+                            <span class="new-badge">NEW</span>
+                            <div class="card-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                            <h4>Courses</h4>
+                            <p>Guided learning tracks</p>
+                        </div>
                     `;
 
                     const EXPECTED_IDS = [
@@ -1315,7 +1337,8 @@
                         'pdf-tools-card',
                         'feedback-card',
                         'letter-templates-card',
-                        'guidance-card'
+                        'guidance-card',
+                        'courses-card'
                     ];
 
                     function enforceExactStudyEssentials() {
