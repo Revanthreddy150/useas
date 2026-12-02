@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Touchstone Key Extractor</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --accent: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 850px;
+      background: var(--card-bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 28px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    p.subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 200px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      color: var(--text);
+      font-family: monospace;
+      font-size: 0.9rem;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+      align-items: center;
+    }
+
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 20px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    #status {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .output-section {
+      margin-top: 24px;
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .output-box {
+      width: 100%;
+      height: 220px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      color: #4ade80;
+      font-family: monospace;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Answer Key Generator</h1>
+  <p class="subtitle">Paste your list of questions (e.g. <code>1. 496</code>) to fetch answers directly from the API.</p>
+
+  <textarea id="inputText" placeholder="1. 496&#10;2. 664&#10;3. 1151"></textarea>
+
+  <div class="controls">
+    <button id="fetchBtn" onclick="processQuestions()">Get Answer Key</button>
+    <span id="status"></span>
+  </div>
+
+  <div class="output-section">
+    <div class="output-header">
+      <label style="font-weight: 600; font-size: 0.9rem;">Output Keys</label>
+      <button onclick="copyOutput()" style="padding: 6px 12px; font-size: 0.8rem; background: var(--border); color: #fff;">Copy Results</button>
+    </div>
+    <div class="output-box" id="outputBox">Results will appear here...</div>
+  </div>
+</div>
+
+<script>
+  async function processQuestions() {
+    const rawInput = document.getElementById("inputText").value.trim();
+    const statusText = document.getElementById("status");
+    const outputBox = document.getElementById("outputBox");
+    const fetchBtn = document.getElementById("fetchBtn");
+
+    if (!rawInput) {
+      alert("Please enter question IDs");
+      return;
+    }
+
+    // Split input lines
+    const lines = rawInput.split(/\r?\n/).filter(line => line.trim() !== "");
+    
+    // Parse serial numbers and Question IDs
+    const parsedQuestions = [];
+    lines.forEach((line, index) => {
+      // Matches formats like "1. 496", "1) 496", or just raw numbers "496"
+      const match = line.match(/(?:(\d+)[\.\)\-\:]\s*)?(\d+)/);
+      if (match) {
+        const orderNum = match[1] ? match[1] : (index + 1);
+        const qId = match[2];
+        parsedQuestions.push({ orderNum, qId });
+      }
+    });
+
+    if (parsedQuestions.length === 0) {
+      alert("No valid question IDs found.");
+      return;
+    }
+
+    fetchBtn.disabled = true;
+    outputBox.textContent = "";
+    statusText.textContent = `Processing 0 / ${parsedQuestions.length}...`;
+
+    const results = [];
+
+    for (let i = 0; i < parsedQuestions.length; i++) {
+      const item = parsedQuestions[i];
+      const apiUrl = `https://touchstone.aditya.ac.in/degree/v23/touchstoneapi/question/${item.qId}`;
+      
+      try {
+        const response = await fetch(apiUrl);
+        if (!response.ok) throw new Error(`HTTP Error ${response.status}`);
+        
+        const data = await response.json();
+        
+        // Find 1-based index of correct option
+        let correctOptionIndex = "Not Found";
+        if (data.ans && Array.isArray(data.ans)) {
+          const idx = data.ans.findIndex(a => a.answer_master_isright === 1);
+          if (idx !== -1) {
+            correctOptionIndex = idx + 1; // 1-based option index (1, 2, 3, 4)
+          }
+        }
+        
+        const resultLine = `${item.orderNum}.${correctOptionIndex}`;
+        results.push(resultLine);
+        outputBox.textContent = results.join("\n");
+
+      } catch (err) {
+        results.push(`${item.orderNum}.Error`);
+        outputBox.textContent = results.join("\n");
+      }
+
+      statusText.textContent = `Processing ${i + 1} / ${parsedQuestions.length}...`;
+      
+      // Minor delay to prevent aggressive rate limits
+      await new Promise(res => setTimeout(res, 50));
+    }
+
+    statusText.textContent = `Done! Processed ${parsedQuestions.length} questions.`;
+    fetchBtn.disabled = false;
+  }
+
+  function copyOutput() {
+    const text = document.getElementById("outputBox").textContent;
+    if (!text || text.startsWith("Results will")) return;
+    navigator.clipboard.writeText(text).then(() => {
+      alert("Answer keys copied to clipboard!");
+    });
+  }
+</script>
+
+</body>
+</html>
