@@ -243,14 +243,36 @@
         /* Grid & Dynamic Card Animations */
         .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 25px; padding-bottom: 40px; }
         .card { 
-            background: var(--card-bg); border: 1px solid var(--border); padding: 50px 20px; 
+            background: var(--card-bg); border: 1px solid var(--border); padding: 42px 20px 26px; 
             border-radius: 24px; text-align: center; cursor: pointer; position: relative; 
             box-shadow: 0 4px 12px rgba(0,0,0,0.03); 
             transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.3s ease, box-shadow 0.3s ease;
             animation: cardEntrance 0.5s cubic-bezier(0.25, 0.8, 0.25, 1) both;
         }
-        .card i { font-size: 2.5rem; color: var(--primary); margin-bottom: 15px; transition: transform 0.3s ease; display: block; }
+        .card i.card-main-icon { font-size: 2.5rem; color: var(--primary); margin-bottom: 15px; transition: transform 0.3s ease; display: block; }
         .card h3 { font-size: 1rem; word-break: break-word; }
+        .card-share-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #f8f9fa;
+            color: var(--neon-green);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+        .card-share-btn:hover {
+            background: #eefcf3;
+            border-color: var(--neon-green);
+            transform: scale(1.08);
+        }
         .card:active { transform: scale(0.97); }
 
         @media (hover: hover) {
@@ -259,7 +281,7 @@
                 border-color: var(--primary); 
                 box-shadow: 0 15px 30px rgba(108, 92, 231, 0.18); 
             }
-            .card:hover i { transform: scale(1.15) rotate(-5deg); color: #5142cb; }
+            .card:hover i.card-main-icon { transform: scale(1.15) rotate(-5deg); color: #5142cb; }
         }
 
         @keyframes cardEntrance {
@@ -327,7 +349,7 @@
         @keyframes spin { 100% { transform: rotate(360deg); } }
 
         /* Modals & Backdrop Blur */
-        #video-viewer, #help-panel { 
+        #video-viewer, #help-panel, #share-modal { 
             display: none; position: fixed; inset: 0; z-index: 9999; 
             background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); flex-direction: column; 
         }
@@ -345,7 +367,7 @@
             border-radius: 8px; cursor: pointer; font-weight: 600; flex-shrink: 0;
         }
         iframe { width: 100%; height: 100%; border: none; }
-        #help-panel { justify-content: center; align-items: center; padding: 16px; }
+        #help-panel, #share-modal { justify-content: center; align-items: center; padding: 16px; }
         .help-card { 
             width: 100%; max-width: 460px; background: #fff; border-radius: 28px; 
             overflow: hidden; animation: modalBounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
@@ -359,6 +381,17 @@
         .help-body { padding: 26px; }
         .msg-input { width: 100%; height: 125px; padding: 14px; border: 2px solid #eee; border-radius: 16px; margin-bottom: 18px; resize: none; outline: none; font-size: 0.95rem; }
         .msg-input:focus { border-color: var(--primary); box-shadow: 0 0 15px rgba(108, 92, 231, 0.2); }
+        .share-link-input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 14px;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            background: #f9fafb;
+            margin-bottom: 14px;
+            outline: none;
+        }
         .submit-help-btn { width: 100%; padding: 15px; background: var(--primary-gradient); color: white; border: none; border-radius: 16px; font-weight: bold; cursor: pointer; font-size: 1rem; box-shadow: 0 6px 18px rgba(108, 92, 231, 0.35); }
         .submit-help-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(108, 92, 231, 0.5); }
         
@@ -400,7 +433,7 @@
             }
             .search-bar {
                 padding: 11px 16px 11px 42px;
-                font-size: 16px; /* Prevents iOS auto-zoom on focus */
+                font-size: 16px;
             }
             .search-icon {
                 left: 30px;
@@ -432,16 +465,23 @@
                 padding-bottom: 24px;
             }
             .card {
-                padding: 24px 12px;
+                padding: 32px 12px 20px;
                 border-radius: 18px;
             }
-            .card i {
+            .card i.card-main-icon {
                 font-size: 1.85rem;
                 margin-bottom: 10px;
             }
             .card h3 {
                 font-size: 0.86rem;
                 line-height: 1.35;
+            }
+            .card-share-btn {
+                top: 10px;
+                right: 10px;
+                width: 30px;
+                height: 30px;
+                font-size: 0.78rem;
             }
             .unit-item {
                 padding: 13px 14px;
@@ -570,6 +610,21 @@
     </div>
 </div>
 
+<!-- Share Fallback Modal -->
+<div id="share-modal" onclick="if(event.target === this) closeShareModal()">
+    <div class="help-card">
+        <div class="help-top">
+            <i class="fa-solid fa-share-nodes" style="font-size:2.4rem; margin-bottom: 8px; display: block;"></i>
+            <h2 id="shareModalTitle">SHARE LINK</h2>
+            <div onclick="closeShareModal()" style="position:absolute; top:15px; right:20px; cursor:pointer; padding:4px 8px;"><i class="fa-solid fa-xmark"></i></div>
+        </div>
+        <div class="help-body">
+            <input type="text" id="shareLinkBox" class="share-link-input" readonly>
+            <button type="button" class="submit-help-btn" id="manualCopyBtn" onclick="copyShareModalLink()">COPY LINK</button>
+        </div>
+    </div>
+</div>
+
 <!-- Support Modal -->
 <div id="help-panel">
     <div class="help-card">
@@ -658,7 +713,6 @@
       const treeContent = document.getElementById('treeContent');
       if (!container || !layout || !treeContent) return;
 
-      // Disable and hide tree diagram completely on mobile screens
       const showTree = !isMobileView() && !isLoading && !loadError && core && path.length > 0 && searchTerm.trim() === '';
       container.classList.toggle('has-tree', showTree);
       layout.classList.toggle('with-tree', showTree);
@@ -730,7 +784,6 @@
       treeContent.innerHTML = `<ul class="tree-root">${buildNodeHtml(core, [], 'Home')}</ul>`;
     }
 
-    // Increment visitor count
     try {
       runTransaction(countRef, (cur) => (cur === null || cur === undefined ? 1380 : cur + 1));
     } catch(e){}
@@ -742,7 +795,6 @@
       }
     });
 
-    // Subscribe to Firebase Realtime Database
     onValue(dataRef, (snap) => {
         loadError = null;
         if(snap.exists() && snap.val() && Object.keys(snap.val()).length > 0) {
@@ -761,7 +813,6 @@
         render();
     });
 
-    // Deep Link Check & Auto-Redirect
     function checkDeepLinkRedirect() {
       const hash = window.location.hash;
       if (!hash || !hash.startsWith('#/')) return;
@@ -827,7 +878,7 @@
       return `
         <div class="unit-item" style="animation-delay: ${animDelay}s" data-open-pdf="${encPdf}">
           <span class="unit-title"><i class="fa-solid fa-file-pdf" style="color:#ef4444;"></i> <span>${escapeHtml(name)}</span></span>
-          <div class="action-btns" onclick="event.stopPropagation()">
+          <div class="action-btns">
             <button type="button" class="icon-action-btn" data-share-path="${encPath}" data-share-name="${encName}" title="Share Link"><i class="fa-solid fa-share-nodes" style="color:#2ecc71;"></i></button>
             ${vidLink ? `<button type="button" class="icon-action-btn" data-open-vid="${encVid}" data-vid-name="${encName}" title="Watch Video"><i class="fa-brands fa-youtube" style="color:#ff0000;"></i></button>` : ''}
             <button type="button" class="icon-action-btn" data-open-pdf="${encPdf}" title="Open Full Page PDF"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
@@ -835,7 +886,6 @@
         </div>`;
     }
 
-    // Render Engine
     window.render = () => {
         const grid = document.getElementById('mainGrid');
         const notesArea = document.getElementById('notesArea');
@@ -876,7 +926,6 @@
         grid.innerHTML = '';
         unitList.innerHTML = '';
 
-        // Breadcrumbs
         let bcHtml = `<span class="bc-link" onclick="jumpTo(-1)">Home</span>`;
         path.forEach((p, i) => { bcHtml += ` &gt; <span class="bc-link" onclick="jumpTo(${i})">${escapeHtml(p)}</span>`; });
         const bc = document.getElementById('bc');
@@ -889,7 +938,6 @@
           if (navHeader) navHeader.style.display = 'none';
         }
 
-        // Live Search Filter
         if (searchTerm.trim() !== '') {
           grid.style.display = 'none';
           if (notesArea) notesArea.style.display = 'block';
@@ -931,10 +979,14 @@
                 unitList.innerHTML += createUnitRowHtml(m.name, m.link, m.vid, m.path.join('/'), animDelay);
               } else {
                 const encFolderPath = encodeURIComponent(JSON.stringify(m.path));
+                const parentPathStr = m.path.slice(0, -1).join('/');
                 unitList.innerHTML += `
                   <div class="unit-item" style="animation-delay: ${animDelay}s" data-jump-path="${encFolderPath}">
                     <span class="unit-title"><i class="fa-solid fa-folder-open" style="color:var(--primary);"></i> <span>${escapeHtml(m.name)}</span></span>
-                    <i class="fa-solid fa-chevron-right" style="flex-shrink:0;"></i>
+                    <div class="action-btns">
+                      <button type="button" class="icon-action-btn" data-share-path="${encodeURIComponent(parentPathStr)}" data-share-name="${encodeURIComponent(m.name)}" title="Share Link"><i class="fa-solid fa-share-nodes" style="color:#2ecc71;"></i></button>
+                      <i class="fa-solid fa-chevron-right" style="flex-shrink:0;"></i>
+                    </div>
                   </div>`;
               }
             });
@@ -942,7 +994,6 @@
           return;
         }
 
-        // Normal Level Navigation
         let target = core;
         path.forEach(p => { if(target) target = target[p]; });
 
@@ -962,20 +1013,21 @@
             if (notesArea) notesArea.style.display = 'none';
 
             const keys = Object.keys(target).filter(k => !k.startsWith('_')).sort((a,b) => (target[a]._rank || 99) - (target[b]._rank || 99));
-            
+            const currentPathStr = path.join('/');
+
             keys.forEach((k, idx) => {
                 const animDelay = (idx * 0.06).toFixed(2);
                 const encKey = encodeURIComponent(k);
                 grid.innerHTML += `
                     <div class="card" style="animation-delay: ${animDelay}s" data-move-in="${encKey}">
-                        <i class="fa-solid ${path.length === 0 ? 'fa-graduation-cap' : 'fa-book-open'}"></i>
+                        <button type="button" class="card-share-btn" data-share-path="${encodeURIComponent(currentPathStr)}" data-share-name="${encKey}" title="Share Link"><i class="fa-solid fa-share-nodes"></i></button>
+                        <i class="fa-solid card-main-icon ${path.length === 0 ? 'fa-graduation-cap' : 'fa-book-open'}"></i>
                         <h3>${escapeHtml(k)}</h3>
                     </div>`;
             });
         }
     };
 
-    // Navigation & Actions
     window.moveIn = (key) => { path.push(key); ensureActivePathExpanded(); render(); };
     window.goBack = () => { path.pop(); ensureActivePathExpanded(); render(); };
     window.jumpTo = (idx) => { path = path.slice(0, idx + 1); ensureActivePathExpanded(); render(); };
@@ -988,8 +1040,17 @@
       render();
     };
 
-    // Event Delegation for Cards & Unit Rows
     document.getElementById('mainGrid')?.addEventListener('click', (e) => {
+      const shareBtn = e.target.closest('[data-share-path]');
+      if (shareBtn) {
+        e.stopPropagation();
+        window.shareUnit(
+          decodeURIComponent(shareBtn.getAttribute('data-share-path')),
+          decodeURIComponent(shareBtn.getAttribute('data-share-name'))
+        );
+        return;
+      }
+
       const card = e.target.closest('[data-move-in]');
       if (card) {
         window.moveIn(decodeURIComponent(card.getAttribute('data-move-in')));
@@ -1035,7 +1096,6 @@
       }
     });
 
-    // Left Tree Event Delegation (Desktop)
     const treeContentEl = document.getElementById('treeContent');
     if (treeContentEl) {
       treeContentEl.addEventListener('click', (e) => {
@@ -1069,7 +1129,6 @@
       });
     }
 
-    // Re-evaluate tree visibility on viewport resize/orientation change
     window.addEventListener('resize', () => {
       renderTree();
     });
@@ -1142,6 +1201,38 @@
       }, 2500);
     }
 
+    window.openShareModal = (shareUrl, name) => {
+      const modal = document.getElementById('share-modal');
+      const titleEl = document.getElementById('shareModalTitle');
+      const inputEl = document.getElementById('shareLinkBox');
+      if (titleEl) titleEl.innerText = name ? `SHARE: ${name}` : 'SHARE LINK';
+      if (inputEl) {
+        inputEl.value = shareUrl;
+        setTimeout(() => {
+          inputEl.focus();
+          inputEl.select();
+        }, 50);
+      }
+      if (modal) modal.style.display = 'flex';
+    };
+
+    window.closeShareModal = () => {
+      const modal = document.getElementById('share-modal');
+      if (modal) modal.style.display = 'none';
+    };
+
+    window.copyShareModalLink = async () => {
+      const inputEl = document.getElementById('shareLinkBox');
+      const val = inputEl ? inputEl.value : '';
+      if (!val) return;
+      const ok = await copyToClipboard(val);
+      if (inputEl) {
+        inputEl.focus();
+        inputEl.select();
+      }
+      showToast(ok ? 'Link copied to clipboard!' : 'Select and copy link above');
+    };
+
     window.shareUnit = async (pathStr, name) => {
       const parts = String(pathStr || '')
         .split('/')
@@ -1158,20 +1249,13 @@
       const shareUrl = `${baseUrl}${hashPath}`;
 
       const copied = await copyToClipboard(shareUrl);
-      showToast(copied ? 'Link copied to clipboard!' : 'Share link ready!');
-
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: name,
-            text: `Study Hub notes for ${name}`,
-            url: shareUrl
-          });
-        } catch (e) {}
+      if (copied) {
+        showToast('Link copied to clipboard!');
+      } else {
+        window.openShareModal(shareUrl, name);
       }
     };
 
-    // Support Form Actions
     window.openHelp = () => { const el = document.getElementById('help-panel'); if (el) el.style.display = 'flex'; };
     window.closeHelp = () => { const el = document.getElementById('help-panel'); if (el) el.style.display = 'none'; };
     window.sendReport = () => {
@@ -1189,7 +1273,6 @@
       }
     };
 
-    // Search Input Event
     const sInput = document.getElementById('searchInput');
     if (sInput) {
       sInput.addEventListener('input', (e) => {
@@ -1198,7 +1281,6 @@
       });
     }
 
-    // Force initial render immediately
     render();
 </script>
 </body>
