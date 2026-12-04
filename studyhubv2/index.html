@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Study Hub | Student Portal</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;800;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -19,19 +19,8 @@
             --neon-green: #2ecc71; 
             --yt-red: #FF0000;
         }
-        * { 
-            margin: 0; 
-            padding: 0; 
-            box-sizing: border-box; 
-            font-family: 'Poppins', sans-serif; 
-            -webkit-tap-highlight-color: transparent;
-        }
-        body { 
-            background: var(--bg); 
-            color: var(--text-main); 
-            min-height: 100vh; 
-            overflow-x: hidden; 
-        }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', sans-serif; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); }
+        body { background: var(--bg); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
         
         /* Toast Notification */
         #toast { 
@@ -40,7 +29,6 @@
             border-radius: 50px; font-weight: 600; display: none; z-index: 11000; 
             border: 1px solid var(--neon-green); 
             box-shadow: 0 10px 25px rgba(46, 204, 113, 0.3);
-            width: max-content; max-width: calc(100vw - 32px); text-align: center;
             animation: toastPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         @keyframes toastPop {
@@ -54,7 +42,6 @@
             background: var(--primary-gradient); color: white; border-radius: 50%; 
             display: flex; align-items: center; justify-content: center; font-size: 1.5rem; 
             cursor: pointer; z-index: 1000; 
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
             animation: sonarWave 2.5s infinite; 
             box-shadow: 0 8px 20px rgba(108, 92, 231, 0.4); 
         }
@@ -103,18 +90,18 @@
             width: 100%; padding: 13px 20px 13px 48px; border-radius: 50px; 
             border: 1px solid var(--border); background: var(--card-bg); outline: none; 
             box-shadow: 0 4px 15px rgba(0,0,0,0.04); font-size: 0.95rem;
-            transition: border-color 0.3s ease, box-shadow 0.3s ease;
         }
         .search-bar:focus { 
             border-color: var(--primary); 
             box-shadow: 0 0 25px rgba(108, 92, 231, 0.25);
+            transform: scale(1.01);
         }
-        .search-icon { position: absolute; left: 36px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+        .search-icon { position: absolute; left: 36px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
 
         .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
         .container.has-tree { max-width: 1280px; }
 
-        /* Workspace Split Layout with Left Location Tree (Desktop Only) */
+        /* Workspace Split Layout with Left Location Tree */
         .workspace-layout { width: 100%; }
         .workspace-layout.with-tree {
             display: flex;
@@ -166,7 +153,6 @@
             font-size: 0.82rem;
             color: var(--text-main);
             user-select: none;
-            transition: background 0.2s ease, color 0.2s ease;
         }
         .tree-row:hover { background: #f5f3ff; color: var(--primary); }
         .tree-row.in-path {
@@ -211,78 +197,35 @@
             box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.25);
         }
 
+        @media (max-width: 860px) {
+            .workspace-layout.with-tree { flex-direction: column; }
+            #treeSidebar { width: 100%; position: static; max-height: 280px; }
+        }
+        
         /* Breadcrumb Bar */
         .bc-box { 
             padding: 14px 25px; background: var(--card-bg); border-radius: 14px; 
             font-size: 0.88rem; border: 1px solid var(--border); margin-bottom: 22px; 
             box-shadow: 0 2px 8px rgba(0,0,0,0.02);
-            line-height: 1.6;
-            word-break: break-word;
         }
         .bc-link { color: var(--primary); cursor: pointer; font-weight: 600; }
         .bc-link:hover { text-decoration: underline; color: #5142cb; }
 
-        /* Navigation Header */
-        #navHeader {
-            display: none;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 20px;
-        }
-        #viewTitle {
-            font-size: 1.1rem;
-            color: var(--primary);
-            font-family: 'Orbitron', sans-serif;
-            text-transform: uppercase;
-            flex: 1;
-            min-width: 0;
-            word-break: break-word;
-        }
-
         /* Grid & Dynamic Card Animations */
         .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 25px; padding-bottom: 40px; }
         .card { 
-            background: var(--card-bg); border: 1px solid var(--border); padding: 42px 20px 26px; 
+            background: var(--card-bg); border: 1px solid var(--border); padding: 50px 20px; 
             border-radius: 24px; text-align: center; cursor: pointer; position: relative; 
             box-shadow: 0 4px 12px rgba(0,0,0,0.03); 
-            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.3s ease, box-shadow 0.3s ease;
             animation: cardEntrance 0.5s cubic-bezier(0.25, 0.8, 0.25, 1) both;
         }
-        .card i.card-main-icon { font-size: 2.5rem; color: var(--primary); margin-bottom: 15px; transition: transform 0.3s ease; display: block; }
-        .card h3 { font-size: 1rem; word-break: break-word; }
-        .card-share-btn {
-            position: absolute;
-            top: 14px;
-            right: 14px;
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            background: #f8f9fa;
-            color: var(--neon-green);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 0.85rem;
-            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+        .card:hover { 
+            transform: translateY(-8px) scale(1.02); 
+            border-color: var(--primary); 
+            box-shadow: 0 15px 30px rgba(108, 92, 231, 0.18); 
         }
-        .card-share-btn:hover {
-            background: #eefcf3;
-            border-color: var(--neon-green);
-            transform: scale(1.08);
-        }
-        .card:active { transform: scale(0.97); }
-
-        @media (hover: hover) {
-            .card:hover { 
-                transform: translateY(-8px) scale(1.02); 
-                border-color: var(--primary); 
-                box-shadow: 0 15px 30px rgba(108, 92, 231, 0.18); 
-            }
-            .card:hover i.card-main-icon { transform: scale(1.15) rotate(-5deg); color: #5142cb; }
-        }
+        .card i { transition: transform 0.3s ease; }
+        .card:hover i { transform: scale(1.15) rotate(-5deg); color: #5142cb; }
 
         @keyframes cardEntrance {
             from { opacity: 0; transform: translateY(30px) scale(0.95); }
@@ -293,31 +236,15 @@
         .unit-item { 
             background: var(--card-bg); border: 1px solid var(--border); margin: 12px 0; 
             padding: 18px 24px; border-radius: 16px; display: flex; 
-            justify-content: space-between; align-items: center; gap: 14px; cursor: pointer; 
+            justify-content: space-between; align-items: center; cursor: pointer; 
             box-shadow: 0 3px 10px rgba(0,0,0,0.02);
-            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
             animation: unitSlideIn 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) both;
         }
-        .unit-title {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex: 1;
-            min-width: 0;
-            word-break: break-word;
-            line-height: 1.45;
-            font-size: 0.95rem;
-        }
-        .unit-title i { flex-shrink: 0; }
-        .unit-item:active { background: #f5f3ff; }
-
-        @media (hover: hover) {
-            .unit-item:hover { 
-                border-color: var(--primary); 
-                background: #fcfbff; 
-                transform: translateX(6px);
-                box-shadow: 0 8px 20px rgba(108, 92, 231, 0.1);
-            }
+        .unit-item:hover { 
+            border-color: var(--primary); 
+            background: #fcfbff; 
+            transform: translateX(6px);
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.1);
         }
         @keyframes unitSlideIn {
             from { opacity: 0; transform: translateX(-20px); }
@@ -325,21 +252,21 @@
         }
 
         /* Action Buttons */
-        .action-btns { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+        .action-btns { display: flex; align-items: center; gap: 12px; }
         .icon-action-btn { 
             background: transparent; border: 1px solid var(--border); color: var(--primary); 
             width: 38px; height: 38px; border-radius: 10px; display: flex; 
             align-items: center; justify-content: center; cursor: pointer; transition: 0.25s; 
         }
         .icon-action-btn:hover { 
-            background: #f0eeff; border-color: var(--primary); transform: scale(1.1); 
+            background: #f0eeff; border-color: var(--primary); transform: scale(1.15); 
         }
 
         /* Spinner & Loader */
         #v2-loader { 
             display: none; position: fixed; inset: 0; background: rgba(255,255,255,0.95); 
             z-index: 10001; flex-direction: column; align-items: center; justify-content: center; 
-            backdrop-filter: blur(5px); padding: 20px; text-align: center;
+            backdrop-filter: blur(5px);
         }
         .spinner { 
             width: 44px; height: 44px; border: 4px solid #f3f3f3; 
@@ -349,27 +276,15 @@
         @keyframes spin { 100% { transform: rotate(360deg); } }
 
         /* Modals & Backdrop Blur */
-        #video-viewer, #help-panel, #share-modal { 
+        #video-viewer, #help-panel { 
             display: none; position: fixed; inset: 0; z-index: 9999; 
-            background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); flex-direction: column; 
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); flex-direction: column; 
         }
-        .v-header { 
-            background: var(--card-bg); padding: 16px 24px; display: flex; 
-            justify-content: space-between; align-items: center; gap: 12px;
-            border-bottom: 1px solid var(--border); 
-        }
-        #v-video-name {
-            font-weight: 600; color: var(--primary); flex: 1; min-width: 0;
-            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-        }
-        #closeVideoBtn {
-            background: #e74c3c; color: white; border: none; padding: 8px 20px; 
-            border-radius: 8px; cursor: pointer; font-weight: 600; flex-shrink: 0;
-        }
+        .v-header { background: var(--card-bg); padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
         iframe { width: 100%; height: 100%; border: none; }
-        #help-panel, #share-modal { justify-content: center; align-items: center; padding: 16px; }
+        #help-panel { justify-content: center; align-items: center; }
         .help-card { 
-            width: 100%; max-width: 460px; background: #fff; border-radius: 28px; 
+            width: 90%; max-width: 460px; background: #fff; border-radius: 32px; 
             overflow: hidden; animation: modalBounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
             box-shadow: 0 20px 40px rgba(0,0,0,0.25);
         }
@@ -377,195 +292,15 @@
             from { transform: translateY(60px) scale(0.9); opacity: 0; } 
             to { transform: translateY(0) scale(1); opacity: 1; } 
         }
-        .help-top { background: var(--primary-gradient); padding: 28px 24px; text-align: center; color: white; position: relative; }
-        .help-body { padding: 26px; }
-        .msg-input { width: 100%; height: 125px; padding: 14px; border: 2px solid #eee; border-radius: 16px; margin-bottom: 18px; resize: none; outline: none; font-size: 0.95rem; }
+        .help-top { background: var(--primary-gradient); padding: 32px; text-align: center; color: white; position: relative; }
+        .msg-input { width: 100%; height: 130px; padding: 16px; border: 2px solid #eee; border-radius: 16px; margin-bottom: 20px; resize: none; outline: none; font-size: 0.92rem; }
         .msg-input:focus { border-color: var(--primary); box-shadow: 0 0 15px rgba(108, 92, 231, 0.2); }
-        .share-link-input {
-            width: 100%;
-            padding: 12px 14px;
-            border: 2px solid #e5e7eb;
-            border-radius: 14px;
-            font-size: 0.85rem;
-            color: var(--text-main);
-            background: #f9fafb;
-            margin-bottom: 14px;
-            outline: none;
-        }
-        .submit-help-btn { width: 100%; padding: 15px; background: var(--primary-gradient); color: white; border: none; border-radius: 16px; font-weight: bold; cursor: pointer; font-size: 1rem; box-shadow: 0 6px 18px rgba(108, 92, 231, 0.35); }
+        .submit-help-btn { width: 100%; padding: 16px; background: var(--primary-gradient); color: white; border: none; border-radius: 16px; font-weight: bold; cursor: pointer; font-size: 1rem; box-shadow: 0 6px 18px rgba(108, 92, 231, 0.35); }
         .submit-help-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(108, 92, 231, 0.5); }
         
-        footer { padding: 50px 20px 70px; text-align: center; color: var(--text-muted); opacity: 0.75; font-size: 0.8rem; letter-spacing: 1px; }
-        .back-btn { 
-            background: var(--blue-accent); color: white; border: none; padding: 9px 18px; 
-            border-radius: 8px; cursor: pointer; display: flex; align-items: center; 
-            gap: 8px; font-weight: 600; flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(41, 128, 185, 0.3); 
-            transition: transform 0.2s ease, background 0.2s ease;
-        }
+        footer { padding: 60px 20px; text-align: center; color: var(--text-muted); opacity: 0.75; font-size: 0.8rem; letter-spacing: 1px; }
+        .back-btn { background: var(--blue-accent); color: white; border: none; padding: 9px 18px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; box-shadow: 0 4px 12px rgba(41, 128, 185, 0.3); }
         .back-btn:hover { transform: translateY(-2px); background: #217dbb; }
-
-        /* Mobile & Tablet Responsive Overrides (No Tree Diagram on Mobile) */
-        @media (max-width: 860px) {
-            #treeSidebar {
-                display: none !important;
-            }
-            .workspace-layout.with-tree {
-                display: block;
-                padding-bottom: 20px;
-            }
-            .container.has-tree {
-                max-width: 1100px;
-            }
-        }
-
-        @media (max-width: 600px) {
-            .header {
-                padding: 24px 14px 6px;
-            }
-            .logo {
-                font-size: 1.55rem;
-                letter-spacing: 3px;
-            }
-            .search-container {
-                margin: 14px auto 16px;
-                padding: 0 14px;
-            }
-            .search-bar {
-                padding: 11px 16px 11px 42px;
-                font-size: 16px;
-            }
-            .search-icon {
-                left: 30px;
-                font-size: 0.9rem;
-            }
-            .container {
-                padding: 0 14px;
-            }
-            .bc-box {
-                padding: 10px 14px;
-                font-size: 0.8rem;
-                border-radius: 12px;
-                margin-bottom: 14px;
-            }
-            #navHeader {
-                margin-bottom: 14px;
-            }
-            #viewTitle {
-                font-size: 0.92rem;
-            }
-            .back-btn {
-                padding: 7px 13px;
-                font-size: 0.8rem;
-                gap: 6px;
-            }
-            .grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 12px;
-                padding-bottom: 24px;
-            }
-            .card {
-                padding: 32px 12px 20px;
-                border-radius: 18px;
-            }
-            .card i.card-main-icon {
-                font-size: 1.85rem;
-                margin-bottom: 10px;
-            }
-            .card h3 {
-                font-size: 0.86rem;
-                line-height: 1.35;
-            }
-            .card-share-btn {
-                top: 10px;
-                right: 10px;
-                width: 30px;
-                height: 30px;
-                font-size: 0.78rem;
-            }
-            .unit-item {
-                padding: 13px 14px;
-                margin: 9px 0;
-                border-radius: 14px;
-                gap: 10px;
-            }
-            .unit-title {
-                font-size: 0.86rem;
-                gap: 8px;
-            }
-            .action-btns {
-                gap: 6px;
-            }
-            .icon-action-btn {
-                width: 34px;
-                height: 34px;
-                border-radius: 9px;
-                font-size: 0.85rem;
-            }
-            #visitor-counter {
-                bottom: 14px;
-                left: 14px;
-                padding: 7px 13px;
-                font-size: 0.74rem;
-            }
-            #help-btn {
-                bottom: 14px;
-                right: 14px;
-                width: 48px;
-                height: 48px;
-                font-size: 1.2rem;
-            }
-            #toast {
-                bottom: 74px;
-                padding: 10px 18px;
-                font-size: 0.82rem;
-            }
-            .help-card {
-                border-radius: 22px;
-            }
-            .help-top {
-                padding: 22px 16px;
-            }
-            .help-top i.fa-circle-question {
-                font-size: 2.3rem !important;
-            }
-            .help-top h2 {
-                font-size: 1.15rem;
-            }
-            .help-body {
-                padding: 18px;
-            }
-            .msg-input {
-                height: 110px;
-                font-size: 16px;
-                padding: 12px;
-            }
-            .submit-help-btn {
-                padding: 13px;
-                font-size: 0.95rem;
-            }
-            .v-header {
-                padding: 12px 14px;
-            }
-            #v-video-name {
-                font-size: 0.88rem;
-            }
-            #closeVideoBtn {
-                padding: 7px 14px;
-                font-size: 0.8rem;
-            }
-            footer {
-                padding: 32px 14px 82px;
-                font-size: 0.72rem;
-                letter-spacing: 0.5px;
-            }
-        }
-
-        @media (max-width: 340px) {
-            .grid {
-                grid-template-columns: 1fr;
-            }
-        }
     </style>
 </head>
 <body>
@@ -596,8 +331,8 @@
         </aside>
 
         <div class="main-content-area">
-            <div id="navHeader">
-                <h2 id="viewTitle"></h2>
+            <div id="navHeader" style="display: none; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 id="viewTitle" style="font-size: 1.1rem; color: var(--primary); font-family: 'Orbitron'; text-transform: uppercase;"></h2>
                 <button id="globalBackBtn" class="back-btn" onclick="goBack()"><i class="fa-solid fa-chevron-left"></i> BACK</button>
             </div>
 
@@ -610,30 +345,15 @@
     </div>
 </div>
 
-<!-- Share Fallback Modal -->
-<div id="share-modal" onclick="if(event.target === this) closeShareModal()">
-    <div class="help-card">
-        <div class="help-top">
-            <i class="fa-solid fa-share-nodes" style="font-size:2.4rem; margin-bottom: 8px; display: block;"></i>
-            <h2 id="shareModalTitle">SHARE LINK</h2>
-            <div onclick="closeShareModal()" style="position:absolute; top:15px; right:20px; cursor:pointer; padding:4px 8px;"><i class="fa-solid fa-xmark"></i></div>
-        </div>
-        <div class="help-body">
-            <input type="text" id="shareLinkBox" class="share-link-input" readonly>
-            <button type="button" class="submit-help-btn" id="manualCopyBtn" onclick="copyShareModalLink()">COPY LINK</button>
-        </div>
-    </div>
-</div>
-
 <!-- Support Modal -->
 <div id="help-panel">
     <div class="help-card">
         <div class="help-top">
             <i class="fa-solid fa-circle-question" style="font-size:3rem; margin-bottom: 10px; display: block;"></i>
             <h2>SUPPORT CENTER</h2>
-            <div id="closeHelpX" onclick="closeHelp()" style="position:absolute; top:15px; right:20px; cursor:pointer; padding:4px 8px;"><i class="fa-solid fa-xmark"></i></div>
+            <div id="closeHelpX" onclick="closeHelp()" style="position:absolute; top:15px; right:20px; cursor:pointer;"><i class="fa-solid fa-xmark"></i></div>
         </div>
-        <div class="help-body">
+        <div class="help-body" style="padding:30px;">
             <textarea id="helpMsg" class="msg-input" placeholder="Is a link broken? Notes missing? Describe the issue here..."></textarea>
             <button class="submit-help-btn" id="sendReportBtn" onclick="sendReport()">SEND REPORT</button>
         </div>
@@ -643,11 +363,11 @@
 <!-- YouTube Player Modal -->
 <div id="video-viewer">
     <div class="v-header">
-        <span id="v-video-name"></span>
-        <button id="closeVideoBtn" onclick="closeVideo()">CLOSE</button>
+        <span id="v-video-name" style="font-weight: 600; color: var(--primary);"></span>
+        <button id="closeVideoBtn" onclick="closeVideo()" style="background:#e74c3c; color:white; border:none; padding:8px 20px; border-radius:8px; cursor: pointer; font-weight: 600;">CLOSE</button>
     </div>
-    <div style="flex:1; background:#000; display:flex; align-items:center; justify-content:center; padding: 10px;">
-        <iframe id="video-frame" allowfullscreen style="max-width:1000px; aspect-ratio:16/9; width:100%;"></iframe>
+    <div style="flex:1; background:#000; display:flex; align-items:center; justify-content:center;">
+        <iframe id="video-frame" allowfullscreen style="max-width:1000px; aspect-ratio:16/9; width:95%;"></iframe>
     </div>
 </div>
 
@@ -691,10 +411,6 @@
         .replace(/'/g, '&#39;');
     }
 
-    function isMobileView() {
-      return window.innerWidth <= 860;
-    }
-
     function ensureActivePathExpanded() {
       expandedTreePaths.add(JSON.stringify([]));
       for (let i = 1; i <= path.length; i++) {
@@ -713,7 +429,7 @@
       const treeContent = document.getElementById('treeContent');
       if (!container || !layout || !treeContent) return;
 
-      const showTree = !isMobileView() && !isLoading && !loadError && core && path.length > 0 && searchTerm.trim() === '';
+      const showTree = !isLoading && !loadError && core && path.length > 0 && searchTerm.trim() === '';
       container.classList.toggle('has-tree', showTree);
       layout.classList.toggle('with-tree', showTree);
 
@@ -784,6 +500,7 @@
       treeContent.innerHTML = `<ul class="tree-root">${buildNodeHtml(core, [], 'Home')}</ul>`;
     }
 
+    // Increment visitor count
     try {
       runTransaction(countRef, (cur) => (cur === null || cur === undefined ? 1380 : cur + 1));
     } catch(e){}
@@ -795,6 +512,7 @@
       }
     });
 
+    // Subscribe to Firebase Realtime Database (wait for live data before rendering content)
     onValue(dataRef, (snap) => {
         loadError = null;
         if(snap.exists() && snap.val() && Object.keys(snap.val()).length > 0) {
@@ -813,6 +531,7 @@
         render();
     });
 
+    // Deep Link Check & Auto-Redirect
     function checkDeepLinkRedirect() {
       const hash = window.location.hash;
       if (!hash || !hash.startsWith('#/')) return;
@@ -840,6 +559,7 @@
         }
 
         if (!foundUrl) {
+          // Global search fallback
           const searchGlobally = (node) => {
             if (!node) return null;
             if (node._type === 'subject') {
@@ -869,23 +589,7 @@
       }
     }
 
-    function createUnitRowHtml(name, pdfLink, vidLink, sharePathStr, animDelay) {
-      const encPdf = encodeURIComponent(pdfLink || '#');
-      const encVid = encodeURIComponent(vidLink || '');
-      const encPath = encodeURIComponent(sharePathStr || '');
-      const encName = encodeURIComponent(name || '');
-
-      return `
-        <div class="unit-item" style="animation-delay: ${animDelay}s" data-open-pdf="${encPdf}">
-          <span class="unit-title"><i class="fa-solid fa-file-pdf" style="color:#ef4444;"></i> <span>${escapeHtml(name)}</span></span>
-          <div class="action-btns">
-            <button type="button" class="icon-action-btn" data-share-path="${encPath}" data-share-name="${encName}" title="Share Link"><i class="fa-solid fa-share-nodes" style="color:#2ecc71;"></i></button>
-            ${vidLink ? `<button type="button" class="icon-action-btn" data-open-vid="${encVid}" data-vid-name="${encName}" title="Watch Video"><i class="fa-brands fa-youtube" style="color:#ff0000;"></i></button>` : ''}
-            <button type="button" class="icon-action-btn" data-open-pdf="${encPdf}" title="Open Full Page PDF"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
-          </div>
-        </div>`;
-    }
-
+    // Render Engine
     window.render = () => {
         const grid = document.getElementById('mainGrid');
         const notesArea = document.getElementById('notesArea');
@@ -895,6 +599,7 @@
         
         if (!grid || !unitList) return;
 
+        // Wait for live Firebase data instead of flashing stale local data
         if (isLoading) {
           renderTree();
           if (notesArea) notesArea.style.display = 'none';
@@ -926,8 +631,9 @@
         grid.innerHTML = '';
         unitList.innerHTML = '';
 
+        // Breadcrumbs
         let bcHtml = `<span class="bc-link" onclick="jumpTo(-1)">Home</span>`;
-        path.forEach((p, i) => { bcHtml += ` &gt; <span class="bc-link" onclick="jumpTo(${i})">${escapeHtml(p)}</span>`; });
+        path.forEach((p, i) => { bcHtml += ` > <span class="bc-link" onclick="jumpTo(${i})">${p}</span>`; });
         const bc = document.getElementById('bc');
         if (bc) bc.innerHTML = bcHtml;
         
@@ -938,6 +644,7 @@
           if (navHeader) navHeader.style.display = 'none';
         }
 
+        // Live Search Filter
         if (searchTerm.trim() !== '') {
           grid.style.display = 'none';
           if (notesArea) notesArea.style.display = 'block';
@@ -976,17 +683,20 @@
             matches.forEach((m, idx) => {
               const animDelay = (idx * 0.05).toFixed(2);
               if (m.type === 'unit') {
-                unitList.innerHTML += createUnitRowHtml(m.name, m.link, m.vid, m.path.join('/'), animDelay);
-              } else {
-                const encFolderPath = encodeURIComponent(JSON.stringify(m.path));
-                const parentPathStr = m.path.slice(0, -1).join('/');
                 unitList.innerHTML += `
-                  <div class="unit-item" style="animation-delay: ${animDelay}s" data-jump-path="${encFolderPath}">
-                    <span class="unit-title"><i class="fa-solid fa-folder-open" style="color:var(--primary);"></i> <span>${escapeHtml(m.name)}</span></span>
-                    <div class="action-btns">
-                      <button type="button" class="icon-action-btn" data-share-path="${encodeURIComponent(parentPathStr)}" data-share-name="${encodeURIComponent(m.name)}" title="Share Link"><i class="fa-solid fa-share-nodes" style="color:#2ecc71;"></i></button>
-                      <i class="fa-solid fa-chevron-right" style="flex-shrink:0;"></i>
+                  <div class="unit-item" style="animation-delay: ${animDelay}s" onclick="openPdf('${m.link}')">
+                    <span><i class="fa-solid fa-file-pdf" style="color:#ef4444; margin-right:10px;"></i> ${m.name}</span>
+                    <div class="action-btns" onclick="event.stopPropagation()">
+                      <button class="icon-action-btn" onclick="shareUnit('${m.path.join('/')}', '${m.name}')" title="Share Link"><i class="fa-solid fa-share-nodes" style="color:#2ecc71;"></i></button>
+                      ${m.vid ? `<button class="icon-action-btn" onclick="openVideo('${m.vid}', '${m.name}')" title="Watch Video"><i class="fa-brands fa-youtube" style="color:#ff0000;"></i></button>` : ''}
+                      <button class="icon-action-btn" onclick="openPdf('${m.link}')" title="Open Full Page PDF"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
                     </div>
+                  </div>`;
+              } else {
+                unitList.innerHTML += `
+                  <div class="unit-item" style="animation-delay: ${animDelay}s" onclick="jumpToPath('${m.path.join('/')}')">
+                    <span><i class="fa-solid fa-folder-open" style="color:var(--primary); margin-right:10px;"></i> ${m.name}</span>
+                    <i class="fa-solid fa-chevron-right"></i>
                   </div>`;
               }
             });
@@ -994,6 +704,7 @@
           return;
         }
 
+        // Normal Level Navigation
         let target = core;
         path.forEach(p => { if(target) target = target[p]; });
 
@@ -1006,28 +717,35 @@
                 const pdfLink = (target.links || [])[i] || '#';
                 const vidLink = (target.vids || [])[i] || '';
                 const animDelay = (i * 0.05).toFixed(2);
-                unitList.innerHTML += createUnitRowHtml(u, pdfLink, vidLink, path.join('/'), animDelay);
+
+                unitList.innerHTML += `
+                    <div class="unit-item" style="animation-delay: ${animDelay}s" onclick="openPdf('${pdfLink}')">
+                        <span><i class="fa-solid fa-file-pdf" style="color:#ef4444; margin-right:10px;"></i> ${u}</span>
+                        <div class="action-btns" onclick="event.stopPropagation()">
+                          <button class="icon-action-btn" onclick="shareUnit('${path.join('/')}', '${u}')" title="Share Link"><i class="fa-solid fa-share-nodes" style="color:#2ecc71;"></i></button>
+                          ${vidLink ? `<button class="icon-action-btn" onclick="openVideo('${vidLink}', '${u}')" title="Watch Video"><i class="fa-brands fa-youtube" style="color:#ff0000;"></i></button>` : ''}
+                          <button class="icon-action-btn" onclick="openPdf('${pdfLink}')" title="Open Full Page PDF"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+                        </div>
+                    </div>`;
             });
         } else {
             grid.style.display = 'grid';
             if (notesArea) notesArea.style.display = 'none';
 
             const keys = Object.keys(target).filter(k => !k.startsWith('_')).sort((a,b) => (target[a]._rank || 99) - (target[b]._rank || 99));
-            const currentPathStr = path.join('/');
-
+            
             keys.forEach((k, idx) => {
                 const animDelay = (idx * 0.06).toFixed(2);
-                const encKey = encodeURIComponent(k);
                 grid.innerHTML += `
-                    <div class="card" style="animation-delay: ${animDelay}s" data-move-in="${encKey}">
-                        <button type="button" class="card-share-btn" data-share-path="${encodeURIComponent(currentPathStr)}" data-share-name="${encKey}" title="Share Link"><i class="fa-solid fa-share-nodes"></i></button>
-                        <i class="fa-solid card-main-icon ${path.length === 0 ? 'fa-graduation-cap' : 'fa-book-open'}"></i>
-                        <h3>${escapeHtml(k)}</h3>
+                    <div class="card" style="animation-delay: ${animDelay}s" onclick="moveIn('${k}')">
+                        <i class="fa-solid ${path.length === 0 ? 'fa-graduation-cap' : 'fa-book-open'}" style="font-size:2.5rem; color:var(--primary); margin-bottom:15px;"></i>
+                        <h3 style="font-size:1rem;">${k}</h3>
                     </div>`;
             });
         }
     };
 
+    // Navigation & Actions
     window.moveIn = (key) => { path.push(key); ensureActivePathExpanded(); render(); };
     window.goBack = () => { path.pop(); ensureActivePathExpanded(); render(); };
     window.jumpTo = (idx) => { path = path.slice(0, idx + 1); ensureActivePathExpanded(); render(); };
@@ -1040,62 +758,7 @@
       render();
     };
 
-    document.getElementById('mainGrid')?.addEventListener('click', (e) => {
-      const shareBtn = e.target.closest('[data-share-path]');
-      if (shareBtn) {
-        e.stopPropagation();
-        window.shareUnit(
-          decodeURIComponent(shareBtn.getAttribute('data-share-path')),
-          decodeURIComponent(shareBtn.getAttribute('data-share-name'))
-        );
-        return;
-      }
-
-      const card = e.target.closest('[data-move-in]');
-      if (card) {
-        window.moveIn(decodeURIComponent(card.getAttribute('data-move-in')));
-      }
-    });
-
-    document.getElementById('unitList')?.addEventListener('click', (e) => {
-      const shareBtn = e.target.closest('[data-share-path]');
-      if (shareBtn) {
-        e.stopPropagation();
-        window.shareUnit(
-          decodeURIComponent(shareBtn.getAttribute('data-share-path')),
-          decodeURIComponent(shareBtn.getAttribute('data-share-name'))
-        );
-        return;
-      }
-
-      const vidBtn = e.target.closest('[data-open-vid]');
-      if (vidBtn) {
-        e.stopPropagation();
-        window.openVideo(
-          decodeURIComponent(vidBtn.getAttribute('data-open-vid')),
-          decodeURIComponent(vidBtn.getAttribute('data-vid-name'))
-        );
-        return;
-      }
-
-      const jumpFolder = e.target.closest('[data-jump-path]');
-      if (jumpFolder) {
-        const arr = JSON.parse(decodeURIComponent(jumpFolder.getAttribute('data-jump-path')));
-        path = Array.isArray(arr) ? arr : [];
-        searchTerm = '';
-        const sEl = document.getElementById('searchInput');
-        if (sEl) sEl.value = '';
-        ensureActivePathExpanded();
-        render();
-        return;
-      }
-
-      const pdfEl = e.target.closest('[data-open-pdf]');
-      if (pdfEl) {
-        window.openPdf(decodeURIComponent(pdfEl.getAttribute('data-open-pdf')));
-      }
-    });
-
+    // Left Tree Event Delegation
     const treeContentEl = document.getElementById('treeContent');
     if (treeContentEl) {
       treeContentEl.addEventListener('click', (e) => {
@@ -1129,10 +792,6 @@
       });
     }
 
-    window.addEventListener('resize', () => {
-      renderTree();
-    });
-
     window.openPdf = (url) => {
       if (url && url !== '#') {
         window.open(url, '_blank', 'noopener,noreferrer');
@@ -1158,104 +817,29 @@
       if (viewer) viewer.style.display = 'none';
     };
 
-    function fallbackCopyText(text) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.top = '-9999px';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        ta.setSelectionRange(0, text.length);
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        return ok;
-      } catch (err) {
-        return false;
+    window.shareUnit = (pathStr, name) => {
+      const parts = pathStr.split('/').filter(Boolean).map(encodeURIComponent);
+      const baseUrl = window.location.href.split('#')[0].replace(/\/$/, '');
+      const shareUrl = `${baseUrl}/#/Home/${parts.join('/')}/${encodeURIComponent(name)}`;
+      
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(shareUrl);
       }
-    }
-
-    async function copyToClipboard(text) {
-      if (navigator.clipboard && window.isSecureContext) {
-        try {
-          await navigator.clipboard.writeText(text);
-          return true;
-        } catch (err) {
-          return fallbackCopyText(text);
-        }
-      }
-      return fallbackCopyText(text);
-    }
-
-    function showToast(message) {
+      
       const toast = document.getElementById('toast');
-      if (!toast) return;
-      toast.innerHTML = `<i class="fa-solid fa-check" style="margin-right:8px;"></i> ${escapeHtml(message)}`;
-      toast.style.display = 'block';
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        toast.style.display = 'none';
-      }, 2500);
-    }
-
-    window.openShareModal = (shareUrl, name) => {
-      const modal = document.getElementById('share-modal');
-      const titleEl = document.getElementById('shareModalTitle');
-      const inputEl = document.getElementById('shareLinkBox');
-      if (titleEl) titleEl.innerText = name ? `SHARE: ${name}` : 'SHARE LINK';
-      if (inputEl) {
-        inputEl.value = shareUrl;
-        setTimeout(() => {
-          inputEl.focus();
-          inputEl.select();
-        }, 50);
+      if (toast) {
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 2500);
       }
-      if (modal) modal.style.display = 'flex';
-    };
 
-    window.closeShareModal = () => {
-      const modal = document.getElementById('share-modal');
-      if (modal) modal.style.display = 'none';
-    };
-
-    window.copyShareModalLink = async () => {
-      const inputEl = document.getElementById('shareLinkBox');
-      const val = inputEl ? inputEl.value : '';
-      if (!val) return;
-      const ok = await copyToClipboard(val);
-      if (inputEl) {
-        inputEl.focus();
-        inputEl.select();
-      }
-      showToast(ok ? 'Link copied to clipboard!' : 'Select and copy link above');
-    };
-
-    window.shareUnit = async (pathStr, name) => {
-      const parts = String(pathStr || '')
-        .split('/')
-        .map(s => s.trim())
-        .filter(Boolean)
-        .map(encodeURIComponent);
-
-      const cleanName = encodeURIComponent(String(name || '').trim());
-      const hashPath = parts.length > 0
-        ? `#/Home/${parts.join('/')}/${cleanName}`
-        : `#/Home/${cleanName}`;
-
-      const baseUrl = window.location.href.split('#')[0];
-      const shareUrl = `${baseUrl}${hashPath}`;
-
-      const copied = await copyToClipboard(shareUrl);
-      if (copied) {
-        showToast('Link copied to clipboard!');
-      } else {
-        window.openShareModal(shareUrl, name);
+      if (navigator.share) {
+        try {
+          navigator.share({ title: name, text: `Study Hub notes for ${name}`, url: shareUrl });
+        } catch(e){}
       }
     };
 
+    // Support Form Actions
     window.openHelp = () => { const el = document.getElementById('help-panel'); if (el) el.style.display = 'flex'; };
     window.closeHelp = () => { const el = document.getElementById('help-panel'); if (el) el.style.display = 'none'; };
     window.sendReport = () => {
@@ -1273,6 +857,7 @@
       }
     };
 
+    // Search Input Event
     const sInput = document.getElementById('searchInput');
     if (sInput) {
       sInput.addEventListener('input', (e) => {
@@ -1281,6 +866,7 @@
       });
     }
 
+    // Force initial render immediately
     render();
 </script>
 </body>
