@@ -828,9 +828,9 @@
         <div class="unit-item" style="animation-delay: ${animDelay}s" data-open-pdf="${encPdf}">
           <span class="unit-title"><i class="fa-solid fa-file-pdf" style="color:#ef4444;"></i> <span>${escapeHtml(name)}</span></span>
           <div class="action-btns" onclick="event.stopPropagation()">
-            <button class="icon-action-btn" data-share-path="${encPath}" data-share-name="${encName}" title="Share Link"><i class="fa-solid fa-share-nodes" style="color:#2ecc71;"></i></button>
-            ${vidLink ? `<button class="icon-action-btn" data-open-vid="${encVid}" data-vid-name="${encName}" title="Watch Video"><i class="fa-brands fa-youtube" style="color:#ff0000;"></i></button>` : ''}
-            <button class="icon-action-btn" data-open-pdf="${encPdf}" title="Open Full Page PDF"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+            <button type="button" class="icon-action-btn" data-share-path="${encPath}" data-share-name="${encName}" title="Share Link"><i class="fa-solid fa-share-nodes" style="color:#2ecc71;"></i></button>
+            ${vidLink ? `<button type="button" class="icon-action-btn" data-open-vid="${encVid}" data-vid-name="${encName}" title="Watch Video"><i class="fa-brands fa-youtube" style="color:#ff0000;"></i></button>` : ''}
+            <button type="button" class="icon-action-btn" data-open-pdf="${encPdf}" title="Open Full Page PDF"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
           </div>
         </div>`;
     }
@@ -1099,25 +1099,75 @@
       if (viewer) viewer.style.display = 'none';
     };
 
-    window.shareUnit = (pathStr, name) => {
-      const parts = pathStr.split('/').filter(Boolean).map(encodeURIComponent);
-      const baseUrl = window.location.href.split('#')[0].replace(/\/$/, '');
-      const shareUrl = `${baseUrl}/#/Home/${parts.join('/')}/${encodeURIComponent(name)}`;
-      
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(shareUrl);
+    function fallbackCopyText(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (err) {
+        return false;
       }
-      
+    }
+
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (err) {
+          return fallbackCopyText(text);
+        }
+      }
+      return fallbackCopyText(text);
+    }
+
+    function showToast(message) {
       const toast = document.getElementById('toast');
-      if (toast) {
-        toast.style.display = 'block';
-        setTimeout(() => { toast.style.display = 'none'; }, 2500);
-      }
+      if (!toast) return;
+      toast.innerHTML = `<i class="fa-solid fa-check" style="margin-right:8px;"></i> ${escapeHtml(message)}`;
+      toast.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.style.display = 'none';
+      }, 2500);
+    }
+
+    window.shareUnit = async (pathStr, name) => {
+      const parts = String(pathStr || '')
+        .split('/')
+        .map(s => s.trim())
+        .filter(Boolean)
+        .map(encodeURIComponent);
+
+      const cleanName = encodeURIComponent(String(name || '').trim());
+      const hashPath = parts.length > 0
+        ? `#/Home/${parts.join('/')}/${cleanName}`
+        : `#/Home/${cleanName}`;
+
+      const baseUrl = window.location.href.split('#')[0];
+      const shareUrl = `${baseUrl}${hashPath}`;
+
+      const copied = await copyToClipboard(shareUrl);
+      showToast(copied ? 'Link copied to clipboard!' : 'Share link ready!');
 
       if (navigator.share) {
         try {
-          navigator.share({ title: name, text: `Study Hub notes for ${name}`, url: shareUrl });
-        } catch(e){}
+          await navigator.share({
+            title: name,
+            text: `Study Hub notes for ${name}`,
+            url: shareUrl
+          });
+        } catch (e) {}
       }
     };
 
