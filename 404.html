@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>404 - Page not found</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:72px 16px 24px;text-align:center;font-family:system-ui,Arial,sans-serif;color:#1e1b3a;background:linear-gradient(120deg,#eef2ff,#f5f3ff,#fdf2f8,#ecfeff);background-size:300% 300%;animation:bg 12s ease infinite;overflow-x:hidden}
+@keyframes bg{50%{background-position:100% 50%}}
+main{width:100%;max-width:640px;position:relative;z-index:1}
+#anim{width:100%;aspect-ratio:3/2}
+.fallback{font-size:120px;font-weight:800;color:#4f46e5;line-height:2}
+h1{font-size:clamp(24px,6vw,36px);margin:8px 0;animation:up .7s both .2s}
+p{color:#57537a;margin:0 0 24px;animation:up .7s both .4s}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;animation:up .7s both .6s}
+@keyframes up{from{opacity:0;transform:translateY(20px)}}
+.btn{border:0;border-radius:999px;padding:13px 26px;font:700 15px system-ui,Arial,sans-serif;cursor:pointer;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 20px -8px #5b21b6}
+.main{background:linear-gradient(120deg,#4f46e5,#db2777);color:#fff}
+.alt{background:#fff;color:#4338ca}
+.bubble{position:fixed;bottom:-80px;border-radius:50%;opacity:.18;animation:rise linear infinite;pointer-events:none}
+@keyframes rise{to{transform:translateY(-120vh) rotate(360deg)}}
+[hidden]{display:none!important}
+.hud{display:flex;justify-content:space-between;font-weight:700;margin-bottom:10px;font-size:18px}
+.stage{position:relative}
+canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:18px;box-shadow:0 18px 34px -18px #312e81;touch-action:none;cursor:pointer;user-select:none}
+#over{display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;border-radius:18px;background:#1e1b4bcc;color:#fff}
+#over h2{margin:0;font-size:clamp(22px,6vw,34px)}#over p{color:#fff;margin:6px 0 12px;animation:none}
+#over .btn{padding:10px 22px}
+#mute{margin-top:14px;padding:9px 18px;font-size:14px}
+.hint{margin-top:14px;font-size:14px}
+main.playing{max-width:min(960px,calc((100vh - 200px)*16/9));min-width:min(100%,520px)}
+.mark{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:4;white-space:nowrap;padding:9px 20px;border-radius:999px;background:#1e1b4b;color:#c7d2fe;font-size:13px;letter-spacing:.06em;box-shadow:0 10px 24px -12px #312e81}
+.mark b{color:#fde68a;letter-spacing:.14em}
+@media (prefers-reduced-motion:reduce){body,.bubble,h1,p,.btns{animation:none}.bubble{display:none}}
+</style>
+</head>
+<body>
+<div class="mark">Powered by <b>USEAS</b></div>
+<main>
+  <div id="anim" role="img" aria-label="404, a floating ghost"></div>
+  <h1>Oops! Page not found</h1>
+  <p>The page you are looking for has moved or never existed.</p>
+  <div class="btns"><button class="btn main" id="play">&#9654; Play Ghost Jump</button></div>
+  <section id="game" hidden>
+    <div class="hud"><span>Score <b id="score">0</b></span><span id="place">Night Forest</span><span>Best <b id="best">0</b></span></div>
+    <div class="stage">
+      <canvas id="cv" width="1920" height="1080" aria-label="Ghost Jump game. Tap or press Space to jump."></canvas>
+      <div id="over"><h2 id="overTitle"></h2><p id="overText"></p><button class="btn main" id="again">Play Again</button></div>
+    </div>
+    <button class="btn alt" id="mute" type="button"></button>
+    <p class="hint">Tap or press Space to jump. Jump twice for a double jump. Stars give +10.</p>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+<script>
+const animationData={"v":"5.7.0","fr":60,"ip":0,"op":180,"w":600,"h":400,"layers":[{"ddd":0,"ind":1,"ty":4,"nm":"eye","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":1,"k":[{"t":0,"s":[274,172,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":45,"s":[274,154,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":90,"s":[274,172,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":135,"s":[274,154,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[274,172,0]}]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[100,100,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":70,"s":[100,100,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":76,"s":[100,8,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":82,"s":[100,100,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[100,100,100]}]},"o":{"a":0,"k":100},"r":{"a":0,"k":0}},"shapes":[{"ty":"gr","it":[{"ty":"el","p":{"a":0,"k":[0,0]},"s":{"a":0,"k":[18,26]}},{"ty":"fl","c":{"a":0,"k":[0.11764705882352941,0.10588235294117647,0.22745098039215686,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":2,"ty":4,"nm":"eye","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":1,"k":[{"t":0,"s":[326,172,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":45,"s":[326,154,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":90,"s":[326,172,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":135,"s":[326,154,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[326,172,0]}]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[100,100,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":70,"s":[100,100,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":76,"s":[100,8,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":82,"s":[100,100,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[100,100,100]}]},"o":{"a":0,"k":100},"r":{"a":0,"k":0}},"shapes":[{"ty":"gr","it":[{"ty":"el","p":{"a":0,"k":[0,0]},"s":{"a":0,"k":[18,26]}},{"ty":"fl","c":{"a":0,"k":[0.11764705882352941,0.10588235294117647,0.22745098039215686,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":3,"ty":4,"nm":"mouth","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":1,"k":[{"t":0,"s":[300,212,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":45,"s":[300,194,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":90,"s":[300,212,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":135,"s":[300,194,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[300,212,0]}]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]},"o":{"a":0,"k":100},"r":{"a":0,"k":0}},"shapes":[{"ty":"gr","it":[{"ty":"el","p":{"a":0,"k":[0,0]},"s":{"a":0,"k":[20,24]}},{"ty":"fl","c":{"a":0,"k":[0.11764705882352941,0.10588235294117647,0.22745098039215686,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":4,"ty":4,"nm":"cheek","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":1,"k":[{"t":0,"s":[252,200,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":45,"s":[252,182,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":90,"s":[252,200,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":135,"s":[252,182,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[252,200,0]}]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]},"o":{"a":0,"k":100},"r":{"a":0,"k":0}},"shapes":[{"ty":"gr","it":[{"ty":"el","p":{"a":0,"k":[0,0]},"s":{"a":0,"k":[22,12]}},{"ty":"fl","c":{"a":0,"k":[0.9568627450980393,0.4470588235294118,0.7137254901960784,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":5,"ty":4,"nm":"cheek","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":1,"k":[{"t":0,"s":[348,200,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":45,"s":[348,182,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":90,"s":[348,200,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":135,"s":[348,182,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[348,200,0]}]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]},"o":{"a":0,"k":100},"r":{"a":0,"k":0}},"shapes":[{"ty":"gr","it":[{"ty":"el","p":{"a":0,"k":[0,0]},"s":{"a":0,"k":[22,12]}},{"ty":"fl","c":{"a":0,"k":[0.9568627450980393,0.4470588235294118,0.7137254901960784,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":6,"ty":4,"nm":"ghost","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":1,"k":[{"t":0,"s":[300,190,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":45,"s":[300,172,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":90,"s":[300,190,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":135,"s":[300,172,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[300,190,0]}]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]},"o":{"a":0,"k":100},"r":{"a":0,"k":0}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"v":[[-78,95],[-78,-10],[0,-95],[78,-10],[78,95],[52,72],[26,95],[0,72],[-26,95],[-52,72]],"i":[[0,0],[0,0],[-43,0],[0,-47],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,-47],[43,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"c":true}}},{"ty":"fl","c":{"a":0,"k":[1.0,1.0,1.0,1]},"o":{"a":0,"k":100}},{"ty":"st","c":{"a":0,"k":[0.48627450980392156,0.22745098039215686,0.9294117647058824,1]},"o":{"a":0,"k":100},"w":{"a":0,"k":8},"lc":2,"lj":2},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":7,"ty":4,"nm":"shadow","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":0,"k":[300,330,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[100,100,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":45,"s":[70,70,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":90,"s":[100,100,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":135,"s":[70,70,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[100,100,100]}]},"o":{"a":0,"k":20},"r":{"a":0,"k":0}},"shapes":[{"ty":"gr","it":[{"ty":"el","p":{"a":0,"k":[0,0]},"s":{"a":0,"k":[140,18]}},{"ty":"fl","c":{"a":0,"k":[0.19215686274509805,0.1803921568627451,0.5058823529411764,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":8,"ty":4,"nm":"four","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":1,"k":[{"t":0,"s":[105,195,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":45,"s":[105,185,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":90,"s":[105,195,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":135,"s":[105,185,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[105,195,0]}]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]},"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":45,"s":[5],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":90,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":135,"s":[-5],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[0]}]}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"v":[[30,90],[30,-90],[-55,40],[60,40]],"i":[[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0]],"c":false}}},{"ty":"st","c":{"a":0,"k":[0.30980392156862746,0.27450980392156865,0.8980392156862745,1]},"o":{"a":0,"k":100},"w":{"a":0,"k":34},"lc":2,"lj":2},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":9,"ty":4,"nm":"four","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":1,"k":[{"t":0,"s":[495,195,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":45,"s":[495,185,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":90,"s":[495,195,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":135,"s":[495,185,0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[495,195,0]}]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]},"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":45,"s":[-5],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":90,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":135,"s":[5],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[0]}]}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"v":[[30,90],[30,-90],[-55,40],[60,40]],"i":[[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0]],"c":false}}},{"ty":"st","c":{"a":0,"k":[0.8588235294117647,0.15294117647058825,0.4666666666666667,1]},"o":{"a":0,"k":100},"w":{"a":0,"k":34},"lc":2,"lj":2},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":10,"ty":4,"nm":"star","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":0,"k":[438,26,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[40,40,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":34,"s":[115,115,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[40,40,100]}]},"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[90]}]}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"v":[[0,-14],[3.5,-3.5],[14,0],[3.5,3.5],[0,14],[-3.5,3.5],[-14,0],[-3.5,-3.5]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"c":true}}},{"ty":"fl","c":{"a":0,"k":[0.48627450980392156,0.22745098039215686,0.9294117647058824,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":11,"ty":4,"nm":"star","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":0,"k":[422,73,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[40,40,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":128,"s":[115,115,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[40,40,100]}]},"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[90]}]}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"v":[[0,-10],[2.5,-2.5],[10,0],[2.5,2.5],[0,10],[-2.5,2.5],[-10,0],[-2.5,-2.5]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"c":true}}},{"ty":"fl","c":{"a":0,"k":[0.9607843137254902,0.6196078431372549,0.043137254901960784,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":12,"ty":4,"nm":"star","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":0,"k":[164,27,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[40,40,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":31,"s":[115,115,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[40,40,100]}]},"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[90]}]}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"v":[[0,-12],[3.0,-3.0],[12,0],[3.0,3.0],[0,12],[-3.0,3.0],[-12,0],[-3.0,-3.0]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"c":true}}},{"ty":"fl","c":{"a":0,"k":[0.48627450980392156,0.22745098039215686,0.9294117647058824,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":13,"ty":4,"nm":"star","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":0,"k":[94,35,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[40,40,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":68,"s":[115,115,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[40,40,100]}]},"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[90]}]}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"v":[[0,-10],[2.5,-2.5],[10,0],[2.5,2.5],[0,10],[-2.5,2.5],[-10,0],[-2.5,-2.5]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"c":true}}},{"ty":"fl","c":{"a":0,"k":[0.8588235294117647,0.15294117647058825,0.4666666666666667,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":14,"ty":4,"nm":"star","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":0,"k":[44,341,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[40,40,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":129,"s":[115,115,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[40,40,100]}]},"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[90]}]}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"v":[[0,-17],[4.25,-4.25],[17,0],[4.25,4.25],[0,17],[-4.25,4.25],[-17,0],[-4.25,-4.25]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"c":true}}},{"ty":"fl","c":{"a":0,"k":[0.8588235294117647,0.15294117647058825,0.4666666666666667,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":15,"ty":4,"nm":"star","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":0,"k":[549,66,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[40,40,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":82,"s":[115,115,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[40,40,100]}]},"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[90]}]}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"v":[[0,-11],[2.75,-2.75],[11,0],[2.75,2.75],[0,11],[-2.75,2.75],[-11,0],[-2.75,-2.75]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"c":true}}},{"ty":"fl","c":{"a":0,"k":[0.9607843137254902,0.6196078431372549,0.043137254901960784,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":16,"ty":4,"nm":"star","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":0,"k":[476,372,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[40,40,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":38,"s":[115,115,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[40,40,100]}]},"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[90]}]}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"v":[[0,-18],[4.5,-4.5],[18,0],[4.5,4.5],[0,18],[-4.5,4.5],[-18,0],[-4.5,-4.5]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"c":true}}},{"ty":"fl","c":{"a":0,"k":[0.9607843137254902,0.6196078431372549,0.043137254901960784,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":17,"ty":4,"nm":"star","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":0,"k":[151,334,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[40,40,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":30,"s":[115,115,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[40,40,100]}]},"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[90]}]}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"v":[[0,-15],[3.75,-3.75],[15,0],[3.75,3.75],[0,15],[-3.75,3.75],[-15,0],[-3.75,-3.75]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"c":true}}},{"ty":"fl","c":{"a":0,"k":[0.9607843137254902,0.6196078431372549,0.043137254901960784,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":18,"ty":4,"nm":"star","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":0,"k":[546,359,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[40,40,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":136,"s":[115,115,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[40,40,100]}]},"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[90]}]}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"v":[[0,-18],[4.5,-4.5],[18,0],[4.5,4.5],[0,18],[-4.5,4.5],[-18,0],[-4.5,-4.5]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"c":true}}},{"ty":"fl","c":{"a":0,"k":[0.9607843137254902,0.6196078431372549,0.043137254901960784,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":19,"ty":4,"nm":"star","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":0,"k":[469,322,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[40,40,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":134,"s":[115,115,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[40,40,100]}]},"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[90]}]}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"v":[[0,-18],[4.5,-4.5],[18,0],[4.5,4.5],[0,18],[-4.5,4.5],[-18,0],[-4.5,-4.5]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"c":true}}},{"ty":"fl","c":{"a":0,"k":[0.8588235294117647,0.15294117647058825,0.4666666666666667,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":20,"ty":4,"nm":"star","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":0,"k":[571,374,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[40,40,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":49,"s":[115,115,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[40,40,100]}]},"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[90]}]}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"v":[[0,-11],[2.75,-2.75],[11,0],[2.75,2.75],[0,11],[-2.75,2.75],[-11,0],[-2.75,-2.75]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"c":true}}},{"ty":"fl","c":{"a":0,"k":[0.023529411764705882,0.7137254901960784,0.8313725490196079,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":21,"ty":4,"nm":"star","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":0,"k":[455,346,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[40,40,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":147,"s":[115,115,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[40,40,100]}]},"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[90]}]}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"v":[[0,-15],[3.75,-3.75],[15,0],[3.75,3.75],[0,15],[-3.75,3.75],[-15,0],[-3.75,-3.75]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"c":true}}},{"ty":"fl","c":{"a":0,"k":[0.9607843137254902,0.6196078431372549,0.043137254901960784,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":22,"ty":4,"nm":"star","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":0,"k":[514,332,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[40,40,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":91,"s":[115,115,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[40,40,100]}]},"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[90]}]}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"v":[[0,-17],[4.25,-4.25],[17,0],[4.25,4.25],[0,17],[-4.25,4.25],[-17,0],[-4.25,-4.25]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"c":true}}},{"ty":"fl","c":{"a":0,"k":[0.023529411764705882,0.7137254901960784,0.8313725490196079,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":23,"ty":4,"nm":"star","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":0,"k":[574,49,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[40,40,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":58,"s":[115,115,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[40,40,100]}]},"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[90]}]}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"v":[[0,-11],[2.75,-2.75],[11,0],[2.75,2.75],[0,11],[-2.75,2.75],[-11,0],[-2.75,-2.75]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"c":true}}},{"ty":"fl","c":{"a":0,"k":[0.48627450980392156,0.22745098039215686,0.9294117647058824,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":24,"ty":4,"nm":"star","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":0,"k":[188,338,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[40,40,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":21,"s":[115,115,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[40,40,100]}]},"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[90]}]}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"v":[[0,-13],[3.25,-3.25],[13,0],[3.25,3.25],[0,13],[-3.25,3.25],[-13,0],[-3.25,-3.25]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"c":true}}},{"ty":"fl","c":{"a":0,"k":[0.48627450980392156,0.22745098039215686,0.9294117647058824,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]},{"ddd":0,"ind":25,"ty":4,"nm":"star","sr":1,"ip":0,"op":180,"st":0,"ks":{"p":{"a":0,"k":[536,60,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":1,"k":[{"t":0,"s":[40,40,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":120,"s":[115,115,100],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[40,40,100]}]},"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.58],"y":[1]},"o":{"x":[0.42],"y":[0]}},{"t":180,"s":[90]}]}},"shapes":[{"ty":"gr","it":[{"ty":"sh","ks":{"a":0,"k":{"v":[[0,-16],[4.0,-4.0],[16,0],[4.0,4.0],[0,16],[-4.0,4.0],[-16,0],[-4.0,-4.0]],"i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"c":true}}},{"ty":"fl","c":{"a":0,"k":[0.023529411764705882,0.7137254901960784,0.8313725490196079,1]},"o":{"a":0,"k":100}},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]}]};
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const box=document.getElementById('anim');
+if(window.lottie){
+  const a=lottie.loadAnimation({container:box,renderer:'svg',loop:!still,autoplay:!still,animationData});
+  if(still) a.goToAndStop(0,true);
+}else box.innerHTML='<div class="fallback">404</div>';
+
+/* all sounds are made live in the browser, so no audio files are needed */
+let ac,master,analyser,echo,musicTimer,beat=0,nextNote=0,muted=false;
+try{muted=localStorage.getItem('ghostMute')==='1'}catch(e){}
+function initAudio(){
+  const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+  if(!ac){
+    ac=new AC();master=ac.createGain();master.gain.value=muted?0:.8;
+    const comp=ac.createDynamicsCompressor();analyser=ac.createAnalyser();
+    master.connect(comp);comp.connect(analyser);analyser.connect(ac.destination);
+    echo=ac.createDelay();echo.delayTime.value=.23;
+    const fb=ac.createGain();fb.gain.value=.3;echo.connect(fb);fb.connect(echo);echo.connect(master);
+  }
+  if(ac.state==='suspended')ac.resume();
+}
+function tone(f,end,dur,vol,type='sine',delay=0,vib=0,wet=true){
+  if(!ac)return;
+  const s=ac.currentTime+delay,o=ac.createOscillator(),v=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(end,s+dur);
+  if(vib){const l=ac.createOscillator(),d=ac.createGain();l.frequency.value=9;d.gain.value=vib;l.connect(d);d.connect(o.frequency);l.start(s);l.stop(s+dur);}
+  v.gain.setValueAtTime(.0001,s);v.gain.exponentialRampToValueAtTime(vol,s+.02);v.gain.exponentialRampToValueAtTime(.0001,s+dur);
+  o.connect(v);v.connect(master);if(wet)v.connect(echo);o.start(s);o.stop(s+dur+.05);
+}
+function noise(dur,vol){
+  if(!ac)return;
+  const b=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const n=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();
+  n.buffer=b;f.type='lowpass';f.frequency.value=900;v.gain.value=vol;n.connect(f);f.connect(v);v.connect(master);n.start();
+}
+const sfx={
+  jump(second){const f=second?520:360;tone(f,f*2,.32,.28,'sine',0,18);tone(f*1.5,f*2.6,.26,.08,'triangle',.02,22);},
+  door(){tone(130,70,.5,.3,'sawtooth',0,25);tone(392,784,.5,.16,'triangle',.7);},
+  kid(){tone(700,1500,.18,.2,'square',0,60);tone(1500,900,.3,.14,'triangle',.18,80);},
+  star(){[988,1319,1760].forEach((f,i)=>tone(f,f,.22,.18,'triangle',i*.06));},
+  crash(){noise(.45,.5);tone(620,90,1.1,.32,'sine',0,35);tone(310,55,1.1,.14,'sawtooth',0,12);},
+  best(){[523,659,784,1047].forEach((f,i)=>tone(f,f,.3,.2,'triangle',1+i*.13));}
+};
+const tune=[220,0,330,0,262,0,330,0, 175,0,262,0,220,0,262,0, 196,0,294,0,247,0,294,0, 165,0,247,0,208,0,247,0];
+function schedule(){
+  while(nextNote<ac.currentTime+.25){
+    const i=beat%tune.length,delay=Math.max(0,nextNote-ac.currentTime);
+    if(tune[i])tone(tune[i]*2,tune[i]*2,.3,.06,'triangle',delay);
+    if(i%8===0){const root=[110,87,98,82][i/8];tone(root,root,1.4,.14,'sine',delay,0,false);}
+    if(i%16===12)tone(880,830,.9,.035,'sine',delay,14);
+    nextNote+=.19;beat++;
+  }
+}
+function startMusic(){if(!ac)return;stopMusic();beat=0;nextNote=ac.currentTime+.05;musicTimer=setInterval(schedule,80);}
+function stopMusic(){clearInterval(musicTimer);}
+function showMute(){const m=document.getElementById('mute');m.textContent=muted?'\u{1F507} Sound Off':'\u{1F50A} Sound On';m.setAttribute('aria-pressed',muted);}
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume();});
+
+const $=id=>document.getElementById(id);
+const cv=$('cv'),g=cv.getContext('2d');
+const W=960,H=540,GROUND=450,X=170;
+cv.width=1920;cv.height=1080;
+let best=0; try{best=+localStorage.getItem('ghostBest')||0}catch(e){}
+$('best').textContent=best;
+
+/* scenery is painted once at Full HD, then scrolled */
+let seed=11; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function layer(w,h,paint){const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const x=c.getContext('2d');x.scale(2,2);paint(x);return c;}
+function disc(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+function grad(c,y0,y1,a,b){const q=c.createLinearGradient(0,y0,0,y1);q.addColorStop(0,a);q.addColorStop(1,b);return q;}
+const sky=layer(W,H,c=>{
+  c.fillStyle=grad(c,0,H,'#0b0a2a','#7c2d92');c.fillRect(0,0,W,H);
+  for(let i=0;i<220;i++){c.globalAlpha=.2+rnd()*.6;disc(c,rnd()*W,rnd()*330,rnd()*1.3+.3,'#fff');}
+  c.globalAlpha=1;
+  const halo=c.createRadialGradient(790,105,40,790,105,170);halo.addColorStop(0,'#fde68a66');halo.addColorStop(1,'#fde68a00');
+  c.fillStyle=halo;c.fillRect(600,0,360,300);
+  disc(c,790,105,54,'#fef3c7');
+  [[-18,-14,11],[14,10,15],[20,-24,6],[-22,22,7]].forEach(k=>disc(c,790+k[0],105+k[1],k[2],'#f3dc9a'));
+});
+function hills(base,amp,col,edge){return layer(W,H,c=>{
+  const p=x=>base-amp*(.55*Math.sin(x/W*Math.PI*4)+.3*Math.sin(x/W*Math.PI*10+1)+.15*Math.sin(x/W*Math.PI*26));
+  c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=4)c.lineTo(x,p(x));c.lineTo(W,H);
+  c.fillStyle=grad(c,base-amp,GROUND,col,'#1a1040');c.fill();
+  c.strokeStyle=edge;c.lineWidth=1.5;c.beginPath();for(let x=0;x<=W;x+=4)c.lineTo(x,p(x));c.stroke();
+});}
+const far=hills(300,90,'#4c2a85','#a78bfa66'),near=hills(380,55,'#2e1a5e','#f472b655');
+const trees=layer(W,H,c=>{
+  for(let i=0;i<14;i++){const x=30+i*68+rnd()*24,h=60+rnd()*70;
+    c.fillStyle='#170d38';c.fillRect(x-3,GROUND-20,6,22);
+    for(let j=0;j<4;j++){const y=GROUND-15-j*h/5,w=26-j*4.5;c.beginPath();c.moveTo(x-w,y);c.lineTo(x,y-h/3);c.lineTo(x+w,y);c.fill();}}
+});
+const ground=layer(W,H-GROUND,c=>{
+  c.fillStyle=grad(c,0,90,'#3b2277','#0f0826');c.fillRect(0,0,W,90);
+  c.fillStyle='#c4b5fd';c.fillRect(0,0,W,3);
+  for(let i=0;i<150;i++){c.globalAlpha=.15+rnd()*.35;disc(c,5+rnd()*(W-10),12+rnd()*72,1+rnd()*3,'#a78bfa');}
+  c.globalAlpha=1;c.strokeStyle='#5eead4';c.lineWidth=2;
+  for(let x=8;x<W-8;x+=17){const h=4+rnd()*9;c.beginPath();c.moveTo(x,0);c.lineTo(x-3,-0+h);c.stroke();}
+});
+function scroll(img,off,y=0){const w=img.width/2,h=img.height/2,x=-(off%w);g.drawImage(img,x,y,w,h);g.drawImage(img,x+w-.5,y,w,h);}
+
+/* ---------- maps: the ghost moves to a new place after some distance ---------- */
+const MAP_LEN=6500,MAPS=['Night Forest',"Kid's Room",'Haunted Castle','Snow Village','Outer Space'];
+let map=0,mapStart=0,trans=0,swapped=false,woke={},lap=0;
+function block(c,x,y,w,h,col,r=0){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();}
+
+const roomWall=layer(W,H,c=>{
+  c.fillStyle=grad(c,0,GROUND,'#1e3a8a','#3b5fc4');c.fillRect(0,0,W,H);
+  for(let x=0;x<W;x+=60){block(c,x,0,28,GROUND,'#ffffff0d');}
+  c.fillStyle='#fde68a55';c.font='20px system-ui';for(let i=0;i<40;i++)c.fillText('★',rnd()*930+10,rnd()*300+25);
+  block(c,0,GROUND-28,W,28,'#dbeafe');
+});
+const roomFloor=layer(W,H-GROUND,c=>{
+  c.fillStyle=grad(c,0,90,'#b45309','#451a03');c.fillRect(0,0,W,90);block(c,0,0,W,4,'#fcd34d');
+  for(let r=0;r<3;r++){block(c,0,28*r+30,W,2,'#0004');for(let x=r*40+40;x<W-4;x+=160)block(c,x,28*r+4,2,26,'#0004');}
+});
+const castleWall=layer(W,H,c=>{
+  c.fillStyle='#1c1917';c.fillRect(0,0,W,H);
+  for(let r=0;r<12;r++)for(let i=0;i<13;i++){const x=i*80-(r%2)*40;block(c,x+2,r*40+2,76,36,['#44403c','#3f3a36','#4a4540'][(rnd()*3)|0],5);if(x<0)block(c,x+962,r*40+2,76,36,'#44403c',5);}
+  for(const x of [200,680]){c.fillStyle=grad(c,70,290,'#312e81','#0f0a2e');c.beginPath();c.moveTo(x,290);c.lineTo(x,130);c.arc(x+45,130,45,Math.PI,0);c.lineTo(x+90,290);c.fill();
+    disc(c,x+60,130,16,'#fef3c7');block(c,x+43,85,4,205,'#1c1917');block(c,x,190,90,4,'#1c1917');}
+});
+const snowSky=layer(W,H,c=>{
+  c.fillStyle=grad(c,0,GROUND,'#0c4a6e','#7dd3fc');c.fillRect(0,0,W,H);
+  disc(c,160,100,40,'#f8fafc');
+});
+const village=layer(W,H,c=>{
+  for(let i=0;i<6;i++){const x=20+i*160,h=80+rnd()*50,y=GROUND-h;
+    block(c,x,y,100,h,['#7f1d1d','#14532d','#713f12'][i%3]);
+    c.fillStyle='#f8fafc';c.beginPath();c.moveTo(x-14,y+4);c.lineTo(x+50,y-52);c.lineTo(x+114,y+4);c.fill();
+    for(const dx of [16,62]){block(c,x+dx,y+22,22,24,'#fde047',3);block(c,x+dx+10,y+22,2,24,'#713f12');}}
+});
+const snowFloor=layer(W,H-GROUND,c=>{
+  c.fillStyle=grad(c,0,90,'#f8fafc','#7dd3fc');c.fillRect(0,0,W,90);
+  for(let i=0;i<120;i++)disc(c,8+rnd()*(W-16),10+rnd()*74,1+rnd()*3,'#bae6fd');
+});
+const space=layer(W,H,c=>{
+  c.fillStyle='#020617';c.fillRect(0,0,W,H);
+  for(const [x,y,col] of [[250,150,'#7c3aed'],[700,300,'#db2777']]){const q=c.createRadialGradient(x,y,10,x,y,260);q.addColorStop(0,col+'66');q.addColorStop(1,col+'00');c.fillStyle=q;c.fillRect(0,0,W,H);}
+  for(let i=0;i<320;i++)disc(c,rnd()*W,rnd()*GROUND,rnd()*1.5+.2,'#fff');
+  disc(c,730,130,58,'#fb923c');disc(c,712,112,16,'#fdba74');c.strokeStyle='#fde68a';c.lineWidth=7;c.beginPath();c.ellipse(730,135,100,20,-.25,0,7);c.stroke();
+});
+const moonFloor=layer(W,H-GROUND,c=>{
+  c.fillStyle=grad(c,0,90,'#94a3b8','#1e293b');c.fillRect(0,0,W,90);
+  for(let i=0;i<40;i++){c.fillStyle='#47556988';c.beginPath();c.ellipse(30+rnd()*900,16+rnd()*66,6+rnd()*18,3+rnd()*5,0,0,7);c.fill();}
+});
+function floor(img){const off=dist%W;g.drawImage(img,-off,GROUND,W,H-GROUND);g.drawImage(img,W-off-.5,GROUND,W,H-GROUND);}
+
+function kidBed(x,i){
+  const awake=woke[i]!==undefined,age=awake?t-woke[i]:0,by=GROUND-28;
+  block(g,x-95,by-120,18,120,'#92400e',8);block(g,x+92,by-70,14,70,'#92400e',6);
+  block(g,x-80,by-52,175,34,'#f8fafc',8);block(g,x-76,by-72,52,24,'#e0e7ff',12);
+  const hop=awake?Math.max(0,Math.sin(Math.min(age*7,Math.PI)))*16:0;
+  const hx=awake?x-30:x-48,hy=awake?by-104-hop:by-72;
+  if(awake){block(g,hx-18,hy+18,36,50,'#22c55e',12);
+    g.strokeStyle='#fcd9b6';g.lineWidth=9;g.lineCap='round';for(const s of [-1,1]){g.beginPath();g.moveTo(hx+s*15,hy+32);g.lineTo(hx+s*40,hy+4);g.stroke();}}
+  disc(g,hx,hy,23,'#fcd9b6');
+  g.fillStyle='#4a2c17';g.beginPath();g.arc(hx,hy-4,24,Math.PI,0);g.fill();
+  if(awake){
+    for(const s of [-9,9]){disc(g,hx+s,hy,7,'#fff');disc(g,hx+s,hy,3,'#111');}
+    g.fillStyle='#7f1d1d';g.beginPath();g.ellipse(hx,hy+13,5,7,0,0,7);g.fill();
+    block(g,hx+28,hy-52,86,34,'#fff',14);g.fillStyle='#dc2626';g.font='bold 19px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('AAH!!',hx+71,hy-35);
+  }else{
+    g.strokeStyle='#4a2c17';g.lineWidth=2;for(const s of [-9,9]){g.beginPath();g.arc(hx+s,hy,5,0,Math.PI);g.stroke();}
+    g.fillStyle='#fff';g.font='bold 18px system-ui';g.textAlign='center';g.fillText('z Z',hx+34,hy-30-Math.sin(t*3)*5);
+  }
+  block(g,x-28,by-46,123,40,'#ef4444',10);block(g,x-28,by-46,123,10,'#fca5a5',5);
+}
+function drawMap(){
+  const d=dist-mapStart;
+  if(map===0){
+    g.drawImage(sky,0,0,W,H);bats();scroll(far,dist*.08);scroll(near,dist*.2);scroll(trees,dist*.45);floor(ground);
+  }else if(map===1){
+    scroll(roomWall,dist*.15);
+    for(let i=0;i<8;i++){const x=760+i*620-d*.6;if(x<-140||x>W+140)continue;
+      if(x<540&&woke[i]===undefined&&running){woke[i]=t;sfx.kid();}
+      block(g,x+210,150,130,10,'#92400e',3);block(g,x+225,115,26,35,'#f472b6',4);block(g,x+260,125,26,25,'#34d399',4);disc(g,x+310,134,16,'#fbbf24');
+      kidBed(x,i);}
+    floor(roomFloor);
+  }else if(map===2){
+    scroll(castleWall,dist*.3);
+    for(let i=0;i<4;i++){const x=((i*320+80-dist*.3)%1280+1280)%1280-100,f=Math.sin(t*15+i*2)*4;
+      const q=g.createRadialGradient(x,200,4,x,200,90);q.addColorStop(0,'#fb923c88');q.addColorStop(1,'#fb923c00');g.fillStyle=q;g.fillRect(x-90,110,180,180);
+      block(g,x-5,210,10,42,'#78350f',3);g.fillStyle='#fbbf24';g.beginPath();g.moveTo(x-11,208);g.quadraticCurveTo(x-10,190,x+f,172);g.quadraticCurveTo(x+12,192,x+11,208);g.fill();}
+    bats();floor(ground);
+  }else if(map===3){
+    g.drawImage(snowSky,0,0,W,H);scroll(far,dist*.08);scroll(village,dist*.45);floor(snowFloor);
+    for(let i=0;i<110;i++)disc(g,(((i*97+Math.sin(t+i)*20-dist*.1)%W)+W)%W,(i*71+t*(30+i%5*14))%GROUND,1.5+i%3,'#fff');
+  }else{
+    scroll(space,dist*.06);floor(moonFloor);
+    const x=1300-((t*260)%2200);g.strokeStyle='#ffffffaa';g.lineWidth=2;g.beginPath();g.moveTo(x,60+x*.1);g.lineTo(x+80,35+x*.1);g.stroke();
+  }
+}
+function bats(){[[0,90,1],[320,160,.7],[610,200,.55]].forEach(([p,by,s])=>{const x=(((p-t*40*s-dist*.05)%1040)+1040)%1040-40;bat(x,by+Math.sin(t*2+p)*12,s);});}
+function doors(){
+  if(!trans)return;
+  const k=trans<.5?trans/.5:trans<.9?1:Math.max(0,(1.4-trans)/.5),w=k*W/2;
+  for(const [x,knob] of [[w-W/2,W/2-35],[W-w,35]]){
+    block(g,x,0,W/2,H,'#5b2c0f');for(const y of [40,290])block(g,x+55,y,W/2-110,210,'#78350f',14);disc(g,x+knob,H/2,13,'#fcd34d');}
+  if(k>.85){block(g,W/2-190,75,380,70,'#1e1b4b',35);g.fillStyle='#fde68a';g.font='bold 32px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(MAPS[map],W/2,111);}
+}
+function travel(dt){
+  if(!trans&&dist-mapStart>MAP_LEN){trans=.001;swapped=false;sfx.door();}
+  if(!trans)return;
+  trans+=dt;
+  if(!swapped&&trans>=.6){swapped=true;map=(map+1)%MAPS.length;mapStart=dist;woke={};blocks=[];stars=[];gap=900;$('place').textContent=MAPS[map];}
+  if(trans>=1.4)trans=0;
+}
+
+let y,vy,jumps,blocks,stars,parts,speed,dist,bonus,gap,starGap,running=false,last,t=0,endedAt=0,shake=0;
+function start(){
+  y=GROUND;vy=0;jumps=0;blocks=[];stars=[];parts=[];speed=430;dist=0;bonus=0;gap=520;starGap=800;shake=0;
+  map=0;mapStart=0;trans=0;woke={};$('place').textContent=MAPS[0];
+  $('score').textContent=0;$('over').style.display='none';running=true;last=performance.now();startMusic();requestAnimationFrame(loop);
+}
+function burst(x,y,col,n){for(let i=0;i<n;i++){const a=Math.random()*7,v=60+Math.random()*220;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,r:2+Math.random()*4,col});}}
+function jump(){if(running&&jumps<2){sfx.jump(jumps>0);vy=jumps?-820:-930;jumps++;burst(X,y-10,'#c4b5fd',10);}}
+function loop(now){
+  const dt=Math.min((now-last)/1000,.033);last=now;t+=dt;
+  if(running){
+    speed=Math.min(880,speed+11*dt);dist+=speed*dt;
+    vy+=2600*dt;y+=vy*dt;if(y>=GROUND){y=GROUND;vy=0;jumps=0;}
+    travel(dt);
+    gap-=speed*dt;if(gap<=0&&!trans&&dist-mapStart<MAP_LEN-950){blocks.push({x:W+40,w:36+Math.random()*30,h:45+Math.random()*48,tomb:Math.random()<.4});gap=speed*.85+Math.random()*360;}
+    starGap-=speed*dt;if(starGap<=0){stars.push({x:W+40,y:190+Math.random()*150});starGap=500+Math.random()*600;}
+    blocks.forEach(o=>o.x-=speed*dt);stars.forEach(s=>s.x-=speed*dt);
+    blocks=blocks.filter(o=>o.x+o.w>-20);
+    stars=stars.filter(s=>{if(Math.hypot(s.x-X,s.y-(y-38))<48){bonus+=10;sfx.star();burst(s.x,s.y,'#fde047',18);return false;}return s.x>-40;});
+    if(Math.random()<dt*30)parts.push({x:X-20,y:y-18-Math.random()*30,vx:-speed*.4,vy:0,life:.7,r:2+Math.random()*4,col:'#a5f3fc'});
+    const score=Math.floor(dist/60)+bonus;$('score').textContent=score;
+    if(blocks.some(o=>X+22>o.x+6&&X-22<o.x+o.w-6&&y-10>GROUND-o.h))end(score);
+  }
+  parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt*1.6;});parts=parts.filter(p=>p.life>0);
+  shake=Math.max(0,shake-dt*2);
+  draw();
+  if(running||parts.length||shake)requestAnimationFrame(loop);
+}
+function end(score){
+  running=false;stopMusic();sfx.crash();endedAt=performance.now();shake=.6;burst(X,y-35,'#fff',34);
+  const record=score>best;
+  if(record){best=score;$('best').textContent=best;try{localStorage.setItem('ghostBest',best)}catch(e){}sfx.best();}
+  $('overTitle').textContent=record?'New Best!':'Game Over';$('overText').textContent='Score: '+score;
+  $('over').style.display='flex';$('again').focus({preventScroll:true});
+}
+function obstacle(o){
+  const top=GROUND-o.h,m=o.x+o.w/2;
+  if(map===1){
+    const s=Math.min(o.w,o.h/2);
+    [['#f59e0b','A',0],['#10b981','B',1]].forEach(([col,ch,n])=>{const bh=o.h/2,by=GROUND-bh*(n+1);block(g,o.x,by,o.w,bh-2,col,6);g.fillStyle='#fff';g.font='bold '+s*.7+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(ch,m,by+bh/2);});
+    return;
+  }
+  g.shadowColor=o.tomb?'#22d3ee':'#fb7185';g.shadowBlur=30;
+  if(o.tomb){
+    g.fillStyle=grad(g,top,GROUND,'#cbd5e1','#475569');
+    g.beginPath();g.moveTo(o.x,GROUND);g.lineTo(o.x,top+o.w/2);g.arc(m,top+o.w/2,o.w/2,Math.PI,0);g.lineTo(o.x+o.w,GROUND);g.fill();
+    g.shadowBlur=0;g.fillStyle='#334155';g.font='bold '+o.w*.3+'px system-ui';g.textAlign='center';g.fillText('404',m,top+o.w*.65);
+  }else{
+    [[0,.6,.45],[.55,.7,.45],[.18,1,.64]].forEach(([dx,hh,ww])=>{
+      const x=o.x+dx*o.w,w=ww*o.w,p=GROUND-o.h*hh;
+      g.fillStyle=grad(g,p,GROUND,'#fecdd3','#be123c');
+      g.beginPath();g.moveTo(x,GROUND);g.lineTo(x+w*.15,p+18);g.lineTo(x+w/2,p);g.lineTo(x+w*.85,p+18);g.lineTo(x+w,GROUND);g.fill();
+      g.fillStyle='#ffffff55';g.beginPath();g.moveTo(x+w/2,p);g.lineTo(x+w*.15,p+18);g.lineTo(x+w*.4,GROUND);g.fill();
+    });
+    g.shadowBlur=0;
+  }
+}
+function star(s){
+  g.save();g.translate(s.x,s.y+Math.sin(t*4+s.x/90)*4);g.rotate(Math.sin(t*3)*.3);
+  g.shadowColor='#fde047';g.shadowBlur=36;g.fillStyle=grad(g,-18,18,'#fef9c3','#f59e0b');
+  g.beginPath();for(let i=0;i<10;i++){const r=i%2?8:19,a=i*Math.PI/5-Math.PI/2;g.lineTo(Math.cos(a)*r,Math.sin(a)*r);}g.closePath();g.fill();
+  g.restore();
+}
+function ghost(){
+  g.save();g.translate(X,y-40+(y===GROUND?Math.sin(t*9)*3:0));g.rotate(Math.max(-.2,Math.min(.2,vy/3500)));
+  g.shadowColor='#a5f3fc';g.shadowBlur=45;
+  const body=g.createRadialGradient(8,-14,4,0,0,52);body.addColorStop(0,'#fff');body.addColorStop(.65,'#eef2ff');body.addColorStop(1,'#a5b4fc');
+  g.fillStyle=body;g.beginPath();g.arc(0,-6,32,Math.PI,0);g.lineTo(32,30);
+  for(let i=1;i<=8;i++){const wave=Math.sin(t*14+i)*3;g.quadraticCurveTo(32-i*8+4,(i%2?38:24)+wave,32-i*8,30);}
+  g.closePath();g.fill();g.shadowBlur=0;
+  const blink=Math.sin(t*1.7)>.97?.15:1;
+  for(const ex of [-4,17]){
+    g.fillStyle='#1e1b4b';g.beginPath();g.ellipse(ex,-9,6,9*blink,0,0,7);g.fill();
+    if(blink===1)disc(g,ex+2,-13,2.4,'#fff');
+  }
+  g.globalAlpha=.6;disc(g,-11,7,5,'#f472b6');disc(g,27,6,4,'#f472b6');g.globalAlpha=1;
+  g.fillStyle='#1e1b4b';g.beginPath();g.ellipse(7,7,4,y<GROUND?7:3,0,0,7);g.fill();
+  g.restore();
+}
+function bat(x,y,s){
+  const f=Math.sin(t*12+x/50)*8;g.fillStyle='#0f0826';g.beginPath();g.moveTo(x,y);
+  g.quadraticCurveTo(x-10*s,y-12*s,x-26*s,y-f*s);g.quadraticCurveTo(x-12*s,y-2*s,x,y+7*s);
+  g.quadraticCurveTo(x+12*s,y-2*s,x+26*s,y-f*s);g.quadraticCurveTo(x+10*s,y-12*s,x,y);g.fill();
+}
+function draw(){
+  g.setTransform(2,0,0,2,0,0);
+  if(shake)g.translate((Math.random()-.5)*shake*16,(Math.random()-.5)*shake*16);
+  drawMap();
+  g.fillStyle='#0006';g.beginPath();g.ellipse(X,GROUND+8,Math.max(12,36-(GROUND-y)/8),7,0,0,7);g.fill();
+  blocks.forEach(obstacle);stars.forEach(star);
+  parts.forEach(p=>{g.globalAlpha=Math.min(1,p.life);disc(g,p.x,p.y,p.r*p.life,p.col);});g.globalAlpha=1;
+  if(running||!endedAt)ghost();
+  doors();
+}
+$('play').onclick=()=>{
+  initAudio();
+  $('game').hidden=false;$('play').parentElement.hidden=true;$('anim').hidden=true;
+  document.querySelector('h1').hidden=true;document.querySelector('main>p').hidden=true;
+  document.querySelector('main').classList.add('playing');
+  start();
+};
+$('again').onclick=()=>{initAudio();start();};
+$('mute').onclick=e=>{
+  muted=!muted;initAudio();if(master)master.gain.value=muted?0:.8;
+  try{localStorage.setItem('ghostMute',muted?'1':'0')}catch(err){}
+  showMute();e.currentTarget.blur();
+};
+showMute();
+cv.addEventListener('pointerdown',e=>{e.preventDefault();jump();});
+addEventListener('keydown',e=>{
+  if($('game').hidden||(e.code!=='Space'&&e.code!=='ArrowUp'))return;
+  e.preventDefault();
+  if(running){if(!e.repeat)jump();}
+  else if(!e.repeat&&performance.now()-endedAt>500)start();
+});
+if(!still) for(let i=0;i<14;i++){
+  const b=document.createElement('i'),s=20+Math.random()*50;
+  b.className='bubble';
+  b.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;background:${['#4f46e5','#db2777','#06b6d4'][i%3]};animation-duration:${9+Math.random()*10}s;animation-delay:-${Math.random()*12}s`;
+  document.body.appendChild(b);
+}
+</script>
+</body>
+</html>
